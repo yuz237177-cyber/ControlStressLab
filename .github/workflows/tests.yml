@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - name: Install dependencies for numerical and plot tests
+        run: python -m pip install ".[analysis,charts]"
       - run: python -m unittest discover -s tests -v
       - run: python run_demo.py --output outputs/ci-demo
       - run: python -m pip install --no-deps .
@@ -37,6 +39,11 @@ jobs:
           controlstresslab-tune --config "${{ github.workspace }}/configs/tuning-ci.json" --output installed-tuning
           controlstresslab-tune-validate freeze --search installed-tuning --candidates 0 --main 0 --output installed-selection
           controlstresslab-tune-validate run --selection installed-selection --output installed-tuning-validation
+        working-directory: ${{ runner.temp }}
+      - name: Installed active stress test and independent evidence audit
+        run: |
+          controlstresslab-active --config "${{ github.workspace }}/configs/active-ci.json" --output installed-active
+          python "${{ github.workspace }}/scripts/check_active_evidence.py" --suite installed-active --output active-audit.json
         working-directory: ${{ runner.temp }}
       - run: python scripts/build_readme_preview.py
       - run: python -m pip install ".[gui,reference]"
