@@ -1,0 +1,130 @@
+{
+  "schema": "qualified-preview-research-1.0",
+  "round": 4,
+  "controller": {
+    "module": "preview_duration_prior_mpc",
+    "factory": "PreviewDurationPriorMPC",
+    "parameters": {
+      "initial_observation_s": 1.2,
+      "first_move_l1": 0.0003,
+      "internal_reference_offset": 0.004,
+      "fixed_move_weight": 0.0003,
+      "no_pulse_prior": 0.1,
+      "history_window_s": 2.4,
+      "solver": "bvls",
+      "solver_iterations": 200,
+      "duration_log_odds": 8.0
+    }
+  },
+  "default_experiment": {
+    "schema": "experiment-1.0",
+    "name": "二阶抗扰 · 固定名义模型协调（验收研究预设）",
+    "model": "second_order",
+    "plant": {
+      "mass_kg": 1.8,
+      "damping_N_s_m": 0.6,
+      "stiffness_N_m": 4.0,
+      "initial_output": 0.0,
+      "initial_velocity_m_s": 0.0
+    },
+    "controllers": [
+      {
+        "name": "PI",
+        "parameters": {
+          "kp": 6,
+          "ki": 3,
+          "kd": 0,
+          "anti_windup": false,
+          "derivative_filter_s": 0.03
+        }
+      },
+      {
+        "name": "PID_aw",
+        "parameters": {
+          "kp": 1.1678492531029645,
+          "ki": 0.8091867815708575,
+          "kd": 3.3511260595044776,
+          "anti_windup": true,
+          "derivative_filter_s": 0.10434217408793914,
+          "reference_feedforward_gain": 4.0,
+          "beta": 1.0,
+          "derivative_reference_weight": 1.0,
+          "anti_windup_tracking_s": 0.0,
+          "dob_bandwidth": 6.0,
+          "dob_gain": 0.25,
+          "prediction_weight": 1.0,
+          "nominal_mass": 0.65,
+          "nominal_damping": 0.6,
+          "nominal_stiffness": 4.0
+        }
+      },
+      {
+        "name": "TwoDOF_PID",
+        "parameters": {
+          "kp": 6,
+          "ki": 3,
+          "kd": 3,
+          "anti_windup": true,
+          "derivative_filter_s": 0.03,
+          "beta": 0.6
+        }
+      },
+      {
+        "name": "LADRC",
+        "parameters": {
+          "relative_degree": 2,
+          "b0": 1,
+          "control_bandwidth": 2.5,
+          "observer_bandwidth": 10
+        }
+      }
+    ],
+    "selected_controllers": [
+      "PID_aw"
+    ],
+    "reference": {
+      "kind": "step",
+      "amplitude": 0.5,
+      "offset": 0.0,
+      "start_s": 0.5,
+      "frequency_hz": 0.25,
+      "stop_frequency_hz": 0.8,
+      "ramp_duration_s": 4.0,
+      "pulse_width_s": 1.0,
+      "hold_s": 0.5,
+      "seed": 42
+    },
+    "disturbance": {
+      "kind": "pulse",
+      "amplitude": -2.0,
+      "offset": 0.0,
+      "start_s": 7.8,
+      "frequency_hz": 0.25,
+      "stop_frequency_hz": 0.8,
+      "ramp_duration_s": 4.0,
+      "pulse_width_s": 2.4,
+      "hold_s": 0.5,
+      "seed": 42
+    },
+    "conditions": {
+      "dt_s": 0.02,
+      "duration_s": 12.0,
+      "input_limit": 5.0,
+      "output_bound": 20.0,
+      "noise_std": 0.005,
+      "measurement_delay_s": 0.1,
+      "seed": 263991,
+      "evaluation_start_s": 0.5,
+      "recovery_start_s": 0.5,
+      "recovery_band": 0.01,
+      "recovery_dwell_s": 0.5,
+      "recovery_mode": "tracking_only",
+      "reference_scale": 0.5
+    }
+  },
+  "evidence": {
+    "frozen_selection_file": "outputs/preview-tenth-second-2026-11-03/frozen-r4/selection.json",
+    "frozen_selection_sha256": "4fe07f3055e12c39aaefce799794d982a96df8ae73ff22d26e42af0a2129ed19",
+    "validation_receipt_sha256": "667f26ccdf12064e02be6889766713860256771f003560cd078545b151caacd3"
+  }
+}

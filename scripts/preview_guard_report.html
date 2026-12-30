@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第八组 · 加载响应</title>
+<style>body{max-width:1130px;margin:auto;padding:2vw;background:#f1f5f7;color:#1c3549;font:15px/1.7 'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}header{background:#10354a;color:white;padding:24px;border-radius:12px;border-top:5px solid #38ac9a}header b{color:#8ae5d1}h1{margin:9px 0}section{background:white;padding:19px;margin:17px auto;border-radius:12px}input,select{margin:4px;padding:7px;border:1px solid #c8d3de;border-radius:6px;max-width:85%}a{color:#046759;text-underline-offset:3px}#list{max-height:460px;overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e5eaed;text-align:right}th{position:sticky;top:0;background:#e7f2f5}tr:hover{background:#edf7f7}#figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(445px,100%),1fr));gap:14px}figure{margin:0;background:white}img{width:100%}strong{color:#b64022}</style>
+<header><b>CONTROLSTRESSLAB　 /　 V1.1　 /　 08</b><h1>预留期间的噪声与加载响应</h1><p>@@RESULT@@</p><p>@@EVIDENCE@@</p></header>
+<section>@@DESCRIPTION@@<p>所有偏置均相对原外部参考计分。只覆盖已列出的合成仿真。* 表示恒等分支复用。点击百分比查看原始轨迹。</p>
+<a href="../../docs/PREVIEW_REPAIR_08_RESULTS.md">研究总结</a>　<a href="all-runs.csv">全部实跑</a>　<a href="all-failures.csv">实跑失败</a>　<a href="event-samples.csv">逐拍数据</a>　<a href="event-costs.csv">误差积分</a>　<a href="shortlist.json">选拔记录</a></section>
+<section><h2>同输入对照</h2>
+<select id="set" aria-label="阶段"></select><select id="filter" aria-label="筛选"><option>全部</option><option>组合失败</option><option>退步</option><option>改善</option><option>无载</option><option>正向</option></select>
+<input id="find" type="search" placeholder="#编号或种子"><b id="count"></b>
+<div id="list"><table><thead><tr><th>编号</th><th>种子</th><th>kg</th><th>N</th><th>起点 s</th><th>脉宽 s</th><th>延迟 s</th><th>C34</th><th>@@TITLE@@</th><th>增量 / 百分点</th><th>观测器</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<h2>轨迹与误差分布</h2><p>点击图片打开矢量图。第七组编号关联历史复现，开发与验收采用各自独立编号。</p>
+<div id="figs">@@CHARTS@@</div>
+<script>
+const data=@@DATA@@,e=s=>document.getElementById(s);
+for(const name of [...new Set(data.map(r=>r[0]))].reverse())e("set").add(new Option(name,name));
+const score=(v,u)=>'<a href="'+u+'">'+(v>.05?'<strong>':'')+(100*v).toFixed(5)+'%'+(v>.05?'</strong>':'')+'</a>';
+function draw(){
+ const q=e('find').value.trim(),items=data.filter(([s,i,z,m,a,t,w,d,x,y,u,v,ok])=>s===e('set').value&&[true,!ok,y>x,y<x,!a,a>0][e('filter').selectedIndex]&&(!q||q==='#'+i||String(z).includes(q)));
+ e('count').textContent=items.length+' 条';
+ e('rows').innerHTML=items.map(([s,i,z,m,a,t,w,d,x,y,u,v,ok,reuse])=>'<tr><td>'+['#'+i,z,m.toFixed(3),a.toFixed(2),t.toFixed(2),w.toFixed(2),d.toFixed(2),score(x,u),score(y,v)+(reuse?'*':''),((y-x)*100).toFixed(5),'<a href="'+v.replace('trace.csv','observer.csv')+'">打开</a>'].join('</td><td>')+'</td></tr>').join('');
+}
+e('find').oninput=e('set').onchange=e('filter').onchange=draw;draw();
+</script></html>

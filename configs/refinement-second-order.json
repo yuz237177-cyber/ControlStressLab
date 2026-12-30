@@ -1,0 +1,35 @@
+{
+  "schema": "refinement-config-1.1",
+  "training_cases": 16,
+  "global_candidates": 80,
+  "local_candidates": 32,
+  "parameter_seed": 31031,
+  "ranges": {
+    "kp": [
+      2.0,
+      16.0
+    ],
+    "ki": [
+      0.6,
+      10.0
+    ],
+    "kd": [
+      0.8,
+      7.0
+    ],
+    "derivative_filter_s": [
+      0.05,
+      0.25
+    ]
+  },
+  "validation_seeds": [
+    22101,
+    22102,
+    22103,
+    22104
+  ],
+  "validation_per_seed": 32,
+  "boundary_seed": 23991,
+  "max_runs": 2400,
+  "max_intervals": 2000000
+}

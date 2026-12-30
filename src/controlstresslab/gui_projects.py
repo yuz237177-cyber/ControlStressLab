@@ -24,7 +24,8 @@ class ProjectPage(QWidget):
         self.stages=text("");self.stages.setWordWrap(True);layout.addWidget(self.stages)
         self.table=QTableWidget(0,4);self.table.setHorizontalHeaderLabels(["结果ID","阶段","状态","记录时间"]);self.table.cellDoubleClicked.connect(lambda *_:self.open_selected());layout.addWidget(self.table,1)
         actions=QHBoxLayout();actions.addWidget(action("打开选中结果",self.open_selected));actions.addWidget(action("进入约束整定",lambda:self.window.switch_page(1)))
-        actions.addWidget(action("进入模型工作台",lambda:self.window.switch_page(5)));actions.addWidget(action("进入频域分析",lambda:self.window.switch_page(6)));layout.addLayout(actions)
+        actions.addWidget(action("进入模型工作台",lambda:self.window.switch_page(5)));actions.addWidget(action("进入频域分析",lambda:self.window.switch_page(6)))
+        actions.addWidget(action("主动抗扰测试",lambda:self.window.switch_page(8)));layout.addLayout(actions)
     def root(self):
         folder=self.window.workspace/"projects";folder.mkdir(exist_ok=True);return folder
     def open_folder(self,folder):

@@ -38,6 +38,10 @@ class PID:
         alpha = 0.0 if self.derivative_filter_s == 0 else math.exp(-dt / self.derivative_filter_s)
         self._derivative = alpha * self._derivative + (1 - alpha) * raw
         self._previous_measurement = measurement
+        # Disabling I must also discard memory left by an earlier live setting.
+        # This keeps the actual PD branch consistent with its reduced state model.
+        if self.ki == 0:
+            self._integral = 0.0
         self._pending_integral = self._integral + self.ki * self._error * dt
         self._requested = self.kp * self._error + self._pending_integral - self.kd * self._derivative
         return self._requested

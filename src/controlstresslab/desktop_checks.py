@@ -64,6 +64,34 @@ def run(w,report):
         t.freeze();wait();folders["selection"]=str(w.loaded["folder"])
         receipt=(w.loaded["folder"]/"selection.json").read_bytes()
         t.validate();wait();folders["validation"]=str(w.loaded["folder"]);shot("validation")
+        from .active_design import default_config as active_config
+        preset=(Path(sys.executable).parent/"presets/active-second-order-improved.json" if getattr(sys,"frozen",False)
+                else Path(__file__).resolve().parents[2]/"configs/active-second-order-improved.json")
+        ac=json.loads(preset.read_text(encoding="utf8")) if preset.is_file() else active_config()
+        ac.update(pool_size=12,budget=6,initial=2,holdout_size=2,seeds=[61101])
+        w.active_page.set_config(ac);w.switch_page(8);w.active_page.start();wait()
+        folders["active"]=str(w.loaded["folder"])
+        assert w.loaded["verification"]=="校验通过" and len(w.active_page.records)==38
+        for mode in ("discovery","coverage","map","trajectory"):
+            w.active_page.mode.setCurrentIndex(w.active_page.mode.findData(mode));QTest.qWait(50)
+        w.active_page.mode.setCurrentIndex(0);shot("active")
+        w.active_page.mode.setCurrentIndex(w.active_page.mode.findData("trajectory"));shot("active-trajectory")
+        papers_preset=(Path(sys.executable).parent/"presets/active-second-order-pid-papers.json" if getattr(sys,"frozen",False)
+                       else Path(__file__).resolve().parents[2]/"configs/active-second-order-pid-papers.json")
+        if papers_preset.is_file():
+            pc=json.loads(papers_preset.read_text(encoding="utf8"))
+            pc.update(pool_size=12,budget=6,initial=2,holdout_size=2,seeds=[61121])
+            w.active_page.set_config(pc);w.switch_page(8);w.active_page.start();wait()
+            folders["active_papers"]=str(w.loaded["folder"])
+            assert w.loaded["verification"]=="校验通过" and len(w.active_page.records)==38
+            assert all(r["controller"].get("derivative_reference_weight")==.5 and r["controller"]["ki"]>0 for r in w.active_page.records)
+            shot("pid-papers-active")
+            w.active_page.use_case();wait();folders["papers_replay"]=str(w.loaded["folder"])
+            assert w.current_records[0]["controller"]["derivative_reference_weight"]==.5
+            w.frequency_page.from_saved();w.switch_page(6);w.frequency_page.start();wait()
+            folders["papers_frequency"]=str(w.loaded["folder"])
+            assert all(r["summary"]["time_check"]["state"]=="passed" for r in w.frequency_page.records)
+            shot("pid-papers-frequency")
         project=w.active_project;projects.read(project)
         bundle=report.parent/(report.stem+".cslproj")
         w.start_job("project_export",dict(folder=str(project),destination=str(bundle)));wait()
@@ -112,6 +140,10 @@ def run_layout(w,report):
         assert page.drawer.scroll.isVisible()
         QTest.keyClick(page.drawer.toggle,Qt.Key.Key_Space)
         w.switch_page(7);QTest.qWait(100);image=report.with_name(report.stem+"-project.png");assert w.grab().save(str(image));shots.append(str(image))
+        active=next((e for e in reversed(project["entries"]) if e["schema"]=="active-search-1.1"),None)
+        if active:
+            w.open_result(w.active_project/active["folder"]);QTest.qWait(100)
+            image=report.with_name(report.stem+"-active.png");assert w.grab().save(str(image));shots.append(str(image))
         atomic_json(report,dict(passed=True,dpr=w.devicePixelRatioF(),frozen=bool(getattr(sys,"frozen",False)),screenshots=shots,window=[w.width(),w.height()]))
         w.close();QApplication.instance().exit(0)
     except BaseException as exc:

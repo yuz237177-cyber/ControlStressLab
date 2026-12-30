@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>_TITLE_ · ControlStressLab</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f7;color:#173449;margin:0;font:15px/1.68 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1140px,94%);margin:auto}header{background:#16374a;color:white;padding:30px 0 34px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;font-weight:600}
+header p{color:#d4e3eb;margin:.3em 0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:.035em;margin:.5em 0 .2em}
+.flag{color:#ffce9e;font-size:13px;border:1px solid #9c8470;border-radius:30px;padding:3px 13px}
+nav{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}a{color:#146993;text-underline-offset:4px}
+section,figure{background:white;border:1px solid #dce4e9;border-radius:13px;margin:18px 0;padding:clamp(14px,2vw,26px)}
+h2,h3{line-height:1.35;margin:0 0 12px}h2{font-size:21px}h3{font-size:17px}p{margin:8px 0}.sub,small{color:#49657a;font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:19px 0 12px}
+.kpi div{background:#22495e;border-left:3px solid #6c9eb5;border-radius:5px;padding:14px 18px}
+.kpi b{display:block;font-size:25px}.kpi span{font-size:13px;color:#d8eaf3}.kpi div:nth-child(3){border-color:#ec9e6d}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}
+td,th{padding:10px 11px;border-bottom:1px solid #dfe8ed}th{font-weight:500;background:#eef4f7;color:#435e71}
+td:first-child,th:first-child{text-align:left;font-weight:bold}tbody tr:hover{background:#f4f9fb}
+button,select,input{font:inherit;color:inherit;border:1px solid #b5c6d2;background:#fff;border-radius:6px;padding:7px 10px;max-width:100%}
+button,a,select{cursor:pointer}button:hover,button:focus{border-color:#08796b;background:#effaf6}
+.inline{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.inline label{font-size:13px;color:#36556a}
+#case{flex:1;min-width:128px}#status{font-weight:600}#find{width:87px}.sep{border-top:1px solid #dee8ed;margin:18px 0}
+.bad{color:#af3d1c}.good{color:#007664}.blue{color:#255e91}.orange{color:#bc4729}
+.hint{padding:12px 16px;background:#edf6f6;border-left:3px solid #317e81;border-radius:4px}
+#chart{width:100%;height:auto;display:block;touch-action:pan-y}#readout{font-family:Consolas,"Microsoft YaHei",sans-serif}
+#time{width:100%;padding:0;accent-color:#255e91}#empty{color:#ac411b}
+figure{padding:12px;margin:14px 0}figcaption{padding:4px 12px;display:flex;justify-content:space-between;flex-wrap:wrap}
+img{width:100%;display:block;height:auto}.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.gallery figure{margin:0}.downloads{display:flex;flex-wrap:wrap;gap:12px 22px}footer{padding:15px 0 35px}
+@media(max-width:760px){.kpi,.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery{display:block}.gallery figure{margin:10px 0}
+.kpi div{padding:10px 12px}.kpi b{font-size:20px}header{padding:21px 0}body{font-size:14px}td,th{padding:8px}nav{gap:8px 16px}
+#case{width:100%;flex:auto}#chart{min-height:130px}.inline{gap:6px}.inline label{display:grid;gap:3px}h2{font-size:18px}}
+</style></head><body>
+<header><div><div class="top"><span>ControlStressLab　/　v1.1　/　第九组</span><span class="flag">开发研究　·　未达逐条目标</span></div>
+<h1>抗扰能力在什么条件下退步？</h1>
+<p>二阶质量弹簧阻尼系统　·　670 条短时输入　·　12 条长时输入　·　6 种固定控制方案</p>
+<div class="kpi"><div><span>C34 短时通过</span><b>_M1_</b></div><div><span>C14546 短时通过</span><b>_M2_</b></div>
+<div><span>新增未通过</span><b>_M3_ 条</b></div><div><span>修复原失败</span><b>_M4_ 条</b></div></div>
+<p>与 C34 相比，C14546 在 _A_ 条上降低了误差，_B_ 条不变，_C_ 条升高。两者均保留研究状态。</p></div></header>
+<main>
+<nav><a href="#methods">六方案对照</a><a href="#inspect">逐拍回放</a><a href="#groups">分组结果</a><a href="#gallery">图表</a><a href="#evidence">复核与数据</a></nav>
+<section id="methods"><h2>相同输入下的六种方案</h2>
+<div class="table"><table><thead><tr><th>方案</th><th>短时通过</th><th>中位误差</th><th>最坏误差</th><th>扰动响应 mm</th><th>动作 /s</th><th>截断</th><th>触界</th><th>恢复通过</th><th>末段 mm</th></tr></thead>
+<tbody>_T1_</tbody></table></div>
+<p class="sub">动作、截断、触界和末段偏差均取最坏值。约束逐条判定，末 10 秒恢复独立计数。PID_aw 使用预测补偿和扰动观测器。</p>
+<p class="hint">前四种固定预设没有提前跟踪阶跃的能力。为分开看抗扰，另对 404 条脉冲取同质量、同延迟和同噪声的无载对照。表中的扰动响应是加载后 4 秒输出差的均方根中位数，越小表示受扰位移越小。此项不参与验收。</p>
+</section>
+<section id="inspect"><h2>逐拍看加载与撤载</h2>
+<p>典型对照　<button data-pick="402">#402 弱负载</button> <button data-pick="456">#456 加大负载</button> <button data-pick="478">#478 修复</button> <button data-pick="588">#588 换噪声</button> <button data-pick="644">#644 重质量</button></p>
+<div class="inline">
+<label>样本组 <select id="family"><option value="">全部样本</option><option value="grid">均衡网格</option><option value="edges">质量边界</option><option value="dose">负载扫描</option><option value="noise">换噪声</option></select></label>
+<label>配对结果 <select id="filter"><option value="">全部结果</option><option value="fail" selected>任一未通过</option><option value="new">新增失败</option><option value="both">同时失败</option><option value="fixed">已修复</option><option value="worse">误差升高</option><option value="better">误差下降</option><option value="pass">同时通过</option></select></label>
+<label>方向 <select id="force"><option value="">全部</option><option value="-1">负向</option><option value="0">无载</option><option value="1">正向</option></select></label>
+<label>编号 <input type="number" id="find" min="0" max="669" placeholder="0–669"></label><button id="go">定位</button><button id="reset">清空筛选</button>
+</div>
+<div class="inline" style="margin-top:12px"><span id="total"></span><button id="prev">上一条</button><select id="case" aria-label="工况列表"></select><button id="next">下一条</button></div>
+<p id="empty" role="status"></p>
+<div id="panel">
+<div class="sep"></div><h3 id="about"></h3>
+<p id="status"></p><p class="sub" id="meta"></p>
+<div class="inline"><strong class="blue">━ C34</strong>　<strong class="orange">┄ C14546</strong>
+<span class="sub">浅绿色为加载期，竖虚线为首次可能从测量看出扰动的时刻</span>
+<select id="zoom" aria-label="时间范围"><option value="event">加载与撤载</option><option value="full">全程</option><option value="start">加载前后 1 秒</option><option value="end">撤载前后 1 秒</option></select></div>
+<svg id="chart" role="img" aria-label="两种方案的位置误差和实控力"></svg>
+<input id="time" aria-label="选择采样时刻" type="range" min="0" max="599" step="1"><div class="inline"><button id="back">−20 ms</button><button id="forward">+20 ms</button><span id="readout"></span></div>
+<p class="sub">可拖动时间轴或使用方向键逐拍查看。回放显示精度为 0.01 mm 和 0.001 N，所有判定使用未舍入数据。阶跃前偏差相对 0 计算。</p>
+<div class="table"><table><thead><tr><th>控制方案</th><th>短时 NRMSE</th><th>动作 /s</th><th>扰动响应 mm</th><th>门槛</th><th>原始记录</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="sub" id="details"></p></div></section>
+<section id="groups"><h2>哪些工况改变了结论</h2>
+<div class="table"><table><thead><tr><th>样本组</th><th>输入数</th><th>C34 通过</th><th>C14546 通过</th><th>C34 最坏</th><th>C14546 最坏</th><th>修复</th><th>新增失败</th><th>误差升高</th></tr></thead>
+<tbody>_T2_</tbody></table></div>
+<p>轻质量弱负载可能反复触发 45 mm 上调。<a href="residual-402.csv">#402</a> 连续上调 129 拍，其中 119 拍测量已高于外部目标。只改变负载幅值的 <a href="residual-456.csv">#456</a> 上调 10 拍后通过了负载确认条件。<a href="residual-diagnostics.csv">逐条残差分解</a></p>
+<p>重质量满幅负载即使没有上调，也可能在测量赶到前积累更大的下沉。<a href="action-attribution.csv">按实控力发生时段分解误差差额</a>。</p>
+<p>拆分对照在 24 条相同输入上分别开关三项改动。弱负载与满幅负载的收益不同，不能凭 24 条选出通用控制器。<a href="factor-cells.csv">逐条结果</a>　<a href="factor-by-group.csv">主效应与交互项</a></p></section>
+<h2 id="gallery">图表与对照</h2><div class="gallery">_FIGS_</div>
+<section id="evidence"><h2>复核范围与原始数据</h2>
+<p>真实输出对原始 0.5 m 阶跃的 575 个采样区间逐条判定，NRMSE ≤ 5%，动作变化率 ≤ 2/s，请求截断 ≤ 10%。要求完整执行且全部求解成功，求解残差 ≤ 10⁻⁷。无求解器的预设免计该项。长时另看末 10 秒最大偏差 ≤ 10 mm。</p>
+<p>4,260 次仿真已经独立复算，包括 _COUNT_ 对可辨前动作和 _Q_ 次抽样优化检查，抽样最大 KKT 残差为 _K_。保留全部失败。相同噪声在多组输入上复用，样本通过率不能作为总体成功概率。</p>
+<p>合并八组历史后开发通过数为 C34 的 _OLD1_ / 2,710、C14546 的 _OLD2_ / 2,710。未冻结新方案，未生成正式验收集。仅有合成仿真证据，未作硬件验证或连续域稳定性证明。</p>
+<div class="downloads"><a href="../../docs/PREVIEW_BREADTH_09_PROTOCOL.md">预登记协议</a><a href="design.json">输入设计</a><a href="results-summary.json">汇总</a>
+<a href="short-runs.csv">全部短时</a><a href="recovery-runs.csv">全部恢复</a><a href="all-failures.csv">所有失败</a><a href="preview-regressions.csv">所有退步</a>
+<a href="preview-pairs.csv">预见方案配对</a><a href="development-metrics.csv">合并开发记录</a><a href="audits.json">独立复算</a></div></section>
+<footer class="sub">ControlStressLab　·　第九组开发研究　·　离线可用　·　桌面默认控制器不变</footer>
+</main><script>
+const all=_DATA_,families=_STAGES_,by=id=>document.getElementById(id),sel=by('case'),time=by('time'),svg=by('chart');
+const labels={pass:'同时通过',both:'同时失败',new:'新增失败',fixed:'修复'},gates={nrmse:'误差',action:'动作',clip:'截断',solver:'求解'};
+let list=[],item=null,X=null;
+const percent=n=>(100*n).toFixed(6)+'%';
+function apply(want){
+ const f=by('family').value,g=by('filter').value,h=by('force').value;
+ list=all.filter(r=>(!f||r.family===f)&&(!h||Math.sign(r.amplitude)===+h)&&
+ (!g||g===r.status||(g==='fail'&&r.status!=='pass')||(g==='worse'&&+r.shift_pp>0)||(g==='better'&&+r.shift_pp<0)));
+ by('total').textContent=list.length+' 条';
+ sel.replaceChildren(...list.map(r=>new Option('#'+r.index+' · '+families[r.family]+' · '+r.mass+' kg · '+r.amplitude+' N · '+labels[r.status],r.index)));
+ by('panel').hidden=!list.length;
+ by('empty').textContent=list.length?'':'没有符合条件的工况，请更换筛选。';
+ for(const id of ['prev','next','case']) by(id).disabled=list.length<2;
+ if(!list.length){item=null;return}
+ if(list.some(r=>+r.index===want))sel.value=String(want);
+ show()
+}
+function pick(n){
+ if(!Number.isInteger(n)||!all[n]){by('empty').textContent='编号范围为 0–669';return}
+ for(const id of ['family','filter','force','find'])by(id).value='';
+ apply(n)
+}
+function show(){
+ item=all[+sel.value]; const r=item;
+ by('about').textContent='#'+r.index+'　'+families[r.family]+'　'+r.mass+' kg　'+Math.round(r.delay*1000)+' ms　'+(+r.amplitude?r.amplitude+' N　'+r.start+' s 加载　'+r.width+' s 脉宽':'无载');
+ by('status').innerHTML='<span class="blue">C34　'+percent(r.C34_nrmse)+'</span>　→　<span class="orange">C14546　'+percent(r.C14546_nrmse)+'</span>　'+labels[r.status]+'　'+(+r.shift_pp>0?'+':'')+(+r.shift_pp).toFixed(4)+' 个百分点';
+ by('meta').textContent='估计质量 '+(+r.estimate).toFixed(3)+' kg　种子 '+r.seed+'　附加分支 '+(r.arm==='40'?'未启用':'C'+r.arm)+'　上调 '+r.boost+' 拍　提高无载先验 '+r.prior+' 拍';
+ by('scores').innerHTML=r.results.map(([k,n,a,d,p,fail])=>'<tr><td>'+k+'</td><td>'+percent(n)+'</td><td>'+a.toFixed(5)+'</td><td>'+(d==null?'—':d.toFixed(3))+'</td><td class="'+(fail?'bad':'good')+'">'+(fail?fail.split('|').map(z=>gates[z]).join('、'):'通过')+'</td><td><a href="'+p+'">轨迹</a>　<a href="'+p.replace('trace.csv','config.json')+'">配置</a>'+(k[0]==='C'?'　<a href="'+p.replace('trace.csv','observer.csv')+'">观测</a>':'')+'</td></tr>').join('');
+ by('details').innerHTML='无载与负载扫描组不计算无载配对值。'+(r.status==='pass'?'':'<a href="failure-details/'+r.index.padStart(3,'0')+'.csv">逐拍误差、估计、先验及实控力贡献</a>');
+ draw(true)
+}
+function draw(reset=false){
+ if(!item)return;
+ const r=item, s=Math.round(r.start*50),e=s+Math.round(r.width*50),z=by('zoom').value;
+ const [a,b]=z==='full'?[0,599]:z==='start'?[s-50,s+50]:z==='end'?[e-50,e+50]:[s-35,Math.min(599,e+45)];
+ time.min=a;time.max=b;
+ if(reset)time.value=Math.min(b,Math.max(a,(z==='end'?e:s)+Math.round(50*r.delay)+1));
+ const W=Math.max(360,svg.clientWidth),H=W<600?328:372,L=51,R=W-11,panel=(H-82)/2;
+ X=idx=>L+(idx-a)*(R-L)/(b-a);
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ let out='';
+ for(let j=0;j<2;j++){
+  const top=23+j*(panel+35),div=j?1000:100;
+  const h=Math.max(j?5:10,...r.series.flatMap(q=>q[j].slice(a,b+1).map(v=>Math.abs(v/div))));
+  const y=v=>top+panel*(.5-.47*v/h);
+  out+='<text x="1" y="'+(top-6)+'" font-size="12" fill="#26475c">'+(j?'实控力 / N':'位置偏差 / mm')+'</text>';
+  if(+r.amplitude){
+   const left=Math.max(a,s),right=Math.min(e,b);
+   out+='<rect x="'+X(left)+'" y="'+top+'" width="'+(X(right)-X(left))+'" height="'+panel+'" fill="#e2f4ed"/>';
+   const x=X(s+Math.round(+r.delay*50)+1);
+   if(x>=L&&x<=R)out+='<path d="M'+x+' '+top+'v'+panel+'" stroke="#508d7f" stroke-dasharray="3 3"/>';
+  }
+  for(const v of [-h,0,h]){
+   out+='<path d="M'+L+' '+y(v)+'H'+R+'" stroke="#c5d7e1"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#536d7c">'+v.toFixed(j?1:0)+'</text>';
+  }
+  r.series.forEach((series,i)=>{
+   const pts=series[j].slice(a,b+1).map((v,k,vs)=>{
+    const x=X(k+a).toFixed(2)+',';
+    return (j&&k?x+y(vs[k-1]/div).toFixed(2)+' ':'')+x+y(v/div).toFixed(2);
+   }).join(' ');
+   out+='<polyline fill="none" points="'+pts+'" stroke="'+(i?'#bc4729':'#255e91')+'" stroke-width="'+(i?1.6:2.2)+'" '+(i?'stroke-dasharray="5 2"':'')+'/>';
+  });
+ }
+ const count=W<600?4:8;
+ for(let k=0;k<=count;k++){
+  const v=Math.round(a+(b-a)*k/count);
+  out+='<text x="'+X(v)+'" y="'+(H-5)+'" text-anchor="'+(k===count?'end':'middle')+'" font-size="11" fill="#526676">'+(v/50).toFixed(2)+'s</text>';
+ }
+ svg.innerHTML=out+'<path id="cursor" d="M0 23V'+(H-24)+'" stroke="#19354c" stroke-width="1.3"/>';
+ cursor()
+}
+function cursor(){
+ if(!item)return;
+ const k=+time.value;
+ by('cursor').setAttribute('transform','translate('+X(k)+',0)');
+ by('readout').textContent=(k/50).toFixed(2)+' s　'+item.series.map((v,i)=>(i?'C14546':'C34')+'　'+(v[0][k]/100).toFixed(2)+' mm　'+(v[1][k]/1000).toFixed(3)+' N').join('　|　')
+}
+by('prev').onclick=()=>{sel.selectedIndex=(sel.selectedIndex+list.length-1)%list.length;show()};
+by('next').onclick=()=>{sel.selectedIndex=(sel.selectedIndex+1)%list.length;show()};
+sel.onchange=show;
+by('go').onclick=()=>{if(by('find').value!=='')pick(+by('find').value)};
+by('find').onkeydown=ev=>{if(ev.key==='Enter')by('go').click()};
+by('reset').onclick=()=>pick(0);
+for(const el of document.querySelectorAll('[data-pick]'))el.onclick=()=>pick(+el.dataset.pick);
+for(const id of ['family','filter','force'])by(id).onchange=()=>apply(-1);
+by('zoom').onchange=()=>draw(true);time.oninput=cursor;
+by('back').onclick=()=>{time.stepDown();cursor()};by('forward').onclick=()=>{time.stepUp();cursor()};
+svg.onclick=ev=>{const box=svg.getBoundingClientRect();time.value=Math.round(+time.min+(+time.max-time.min)*((ev.clientX-box.left)*Math.max(360,box.width)/box.width-51)/(Math.max(360,box.width)-62));cursor()};
+window.addEventListener('resize',()=>draw());apply(588);
+</script></body></html>

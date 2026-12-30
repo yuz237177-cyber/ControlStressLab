@@ -1,0 +1,3 @@
+interface:
+  display_name: "采样控制稳定性研究"
+  short_description: "研究PID双自由度、噪声与抗饱和设计，核对采样延迟、衰减速度和稳定性证据"

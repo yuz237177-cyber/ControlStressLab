@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ControlStressLab · 第六组抗扰实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#173448;font:16px/1.7 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103243;color:white;padding:40px max(5%,calc((100% - 1140px)/2))}
+main,nav{width:90%;max-width:1140px;margin:auto}nav{padding:14px 0;display:flex;gap:18px;flex-wrap:wrap}header small{color:#8ee1d1;letter-spacing:.1em}
+h1{font-size:clamp(25px,3vw,40px);margin:8px 0}h2{margin:0 0 14px;font-size:24px}h3{margin:1.5em 0 .7em}
+a{color:#086962;text-underline-offset:4px}section{margin:12px 0 24px;background:white;padding:clamp(16px,3vw,30px);border:1px solid #dbe3e3;border-radius:10px}
+img,svg{display:block;width:100%;height:auto}img{margin:18px auto}select,input,button{font:inherit;border:1px solid #b9c9cb;background:white;color:inherit;border-radius:5px;padding:4px 10px;max-width:100%}
+input[type=range]{width:100%;accent-color:#08796b}button{cursor:pointer}.meta,small{font-size:14px;color:#516a79}.scroll{overflow:auto;max-height:520px;margin:.8em 0}table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap;text-align:right}
+th,td{padding:8px 10px;border-bottom:1px solid #e0e7e7}th{background:#e9f1f0;position:sticky;top:0;z-index:1}td:first-child,th:first-child{text-align:left}tr:hover{background:#f2f7f6}
+.bad,.bad a{color:#b33a20;font-weight:bold}.good{color:#047464}strong{color:#057167}header strong{color:#a1ead6}code{overflow-wrap:anywhere}.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+<header><small>CONTROLSTRESSLAB　/　V1.1　/　06</small><h1 id="title">负载识别与撤载过冲</h1><div id="intro"></div></header>
+<nav><a href="#fresh">新输入验收</a><a href="#old">旧反例复盘</a><a href="#replay">逐拍回放</a><a href="#dev">开发对照</a><a href="#rows">全部输入</a><a href="#audit">独立复核</a></nav>
+<main>
+<section id="fresh"><h2>冻结后的新输入</h2>
+<p>按 0.50–12.00 秒原外部参考逐条判定。每条 NRMSE ≤ 5%，实际动作变化率 ≤ 2/s，请求截断 ≤ 10%，还需完整执行、求解成功且残差 ≤ 1e−7。数值按未舍入结果判定。</p>
+<div id="cohorts"></div><div id="gates"></div><p id="newsummary"></p>
+<h3>唯一未过线的 C29 输入为 #268</h3>
+<p>同一物理工况换用噪声种子 301201 后，C29 的短脉冲 NRMSE 从第五组 #280 的 4.847194% 升至第六组 #268 的 5.072536%。总平方误差积分 7,397.55 mm²·s，超出限额 210.05 mm²·s。两次均于 7.40 s 触界、7.58 s 取消预留。新输入直到 8.02 s 才首次施加负向力，比旧输入迟 40 ms。撤载后过冲由 97.98 mm 升至 113.21 mm，撤载后积分增加 561.56 mm²·s，占整窗增量的 87.4%。同种子的 2.40 s 长脉冲 #269 为 4.527436%。</p>
+<a href="../../docs/design/preview-repair-06-noise.svg"><img src="../../docs/design/preview-repair-06-noise.png" alt="C29 换噪声和换脉宽的制动与误差对照"></a>
+<p><a href="noise-comparison.csv">三条逐拍数据</a> · <a href="challenge/preview-c29-060/trace.csv">#268 轨迹</a> · <a href="challenge/preview-c29-060/observer.csv">#268 观测器</a> · <a href="replay-268/report.html">冻结配置单独复现</a></p>
+<h3>任一控制器超标的输入</h3>
+<div id="newfails"></div><a href="../../docs/design/preview-repair-06-fresh.svg"><img src="../../docs/design/preview-repair-06-fresh.png" alt="新输入配对差值"></a>
+<div id="groups"></div><h3>冻结候选最坏工况与各方案超标轨迹</h3><div id="plots"></div>
+<p class="meta">常规组含 128 条域内、32 条角点、12 条无载。96 条在既有边界更换噪声，24 条检验相邻加载起点。部分组内共享噪声，仅描述这批仿真。重质量端点与按方向分组有交叉。</p>
+<h3>长时恢复</h3><div id="recovery"></div><a href="../../docs/design/preview-repair-06-recovery.svg"><img src="../../docs/design/preview-repair-06-recovery.png" alt="长时末段偏差"></a>
+</section>
+<section id="old"><h2>同样的加载，为什么撤载表现不同</h2>
+<p>第五组 #280 和 #281 共用 0.5 kg、−2 N、0.10 s 测量延迟、7.20 s 起点和噪声种子 291202。原冻结 C22 重跑的两个轨迹和两个观测器 CSV 都与归档逐字节一致。</p>
+<p>7.32 s 才可能收到反映加载的第一笔测量。7.38 s 的有符号残差为 −8.49 mm，C22 只估出 −0.105 N，实控力 2.509 N。7.40 s 估计降至 −1.346 N，实控力才到 5 N。C29 也在这一拍触界。</p>
+<a href="../../docs/design/preview-repair-06-decisions.svg"><img alt="加载与撤载时刻的残差和力" src="../../docs/design/preview-repair-06-decisions.png"></a>
+<p>两种脉宽的动作到 7.90 s 仍相同。7.92 s 收到的测量只差 0.793 mm，噪声标准差为 5 mm。短脉冲真实负载在 7.80 s 消失，但到 7.94 s 时 C22 仍估计 −1.982 N。此时输出已高于目标 28.12 mm。</p>
+<p>C29 仅在 C22 允许预留、估计质量 ≤ 0.8 kg 且延迟为 5 拍时改变内部目标。额外位移从 6.52 s 开始上升，7.16 s 到达 20 mm 平台。连续 10 拍估计 ≤ −0.75 N 后取消预留。这组反例在 7.58 s 取消，两个脉宽都如此。加载时位置偏差从 +7.44 提至 +27.41 mm，谷值从 −143.83 缩小至 −127.07 mm。短脉冲撤载后过冲从 112.73 降至 97.98 mm。</p>
+<a href="../../docs/design/preview-repair-06-counterexamples.svg"><img alt="两个反例的误差、控制力和内部偏置" src="../../docs/design/preview-repair-06-counterexamples.png"></a>
+<div id="segments"></div><p class="meta">平方误差积分单位为 mm²·s，整窗限额为 7,187.5。分段表按真实起止时刻离线计算，控制器只接收参考、固定延迟、已到达测量和实际执行反馈。</p>
+<p><a href="failure-samples.csv">逐拍数据</a> · <a href="failure-segments.csv">分段积分</a> · <a href="reproduction.json">原反例复现指纹</a></p>
+</section>
+<section id="replay"><h2>逐拍回放</h2><div class="bar"><select id="pick" aria-label="选择工况"></select><button id="prev">前一拍</button><button id="next">后一拍</button><strong id="clock"></strong></div>
+<p class="meta" id="condition"></p><svg id="chart" viewBox="0 0 960 295" role="img" aria-label="原参考位置误差曲线"></svg>
+<input type="range" id="sample" min="25" max="599" step="1" aria-label="采样拍"><div id="values"></div>
+<p class="meta">阴影为实际加载区间。表内位置偏差、内部偏移用 mm，测量为带延迟的位置，力用 N。可用方向键逐拍查看，点击编号链接打开原始记录。</p></section>
+<section id="dev"><h2>开发阶段与退步</h2>
+<p>C24 对弱负载信号提前动作，C25 在持续负载下取消预留，C26 合并两项。C27 试用 14 mm 提前平台，C28 和 C29 加入撤回并分别使用 14、20 mm。C30、C31 再加入弱信号响应。#270 在 7.50 s 加载，弱信号在 7.40 和 7.44 s 已误触发。C28 与 C29 通过诊断和筛选，合并 43 条中最坏 NRMSE 分别为 4.992930% 与 4.912638%。</p>
+<div id="ablation"></div><a href="../../docs/design/preview-repair-06-ablation.svg"><img src="../../docs/design/preview-repair-06-ablation.png" alt="提前动作的取舍"></a>
+<div id="devtable"></div><p>1,424 条中实际重跑 264 条，其余 1,160 条在决策前已能确定与 C22 走相同分支，逐条核验原始文件、质量冻结、延迟和指标。C29 在无载和正向均没有降低误差的输入。</p>
+<a href="../../docs/design/preview-repair-06-development.svg"><img alt="开发回归配对差值" src="../../docs/design/preview-repair-06-development.png"></a>
+</section>
+<section id="rows"><h2>按输入查找原始轨迹</h2>
+<div class="bar"><select id="set" aria-label="批次"><option value="fresh">冻结后</option><option value="dev">开发回归</option></select>
+<select id="filter" aria-label="筛选"><option>全部</option><option>任一失败</option><option>退步</option><option>改善</option><option>无载</option><option>正向</option><option>负向</option></select>
+<input id="query" type="search" placeholder="输入编号或噪声种子" aria-label="输入编号或噪声种子"><small id="count"></small></div>
+<div id="details"></div><p class="meta">依冻结候选误差降序排列。差值为 C29 减 C22，单位为百分点。* 表示该输入复用已核验的 C22 原始轨迹。红色标记未通过，显示值仅作阅读。</p>
+<p><a href="development-metrics.csv">全部开发配对</a> · <a href="fresh-metrics.csv">全部验收配对</a> · <a href="all-failures.csv">全部失败运行</a> · <a href="replay-segments.csv">回放分段积分</a></p>
+<h3>各阶段失败记录</h3><div id="fails"></div></section>
+<section id="audit"><h2>独立复算与研究边界</h2><div id="proof"></div><p>独立 Python 3.9 环境复核逐拍物理推进、噪声、延迟、控制器决策、指标和因果前缀，抽样重算后验与优化残差。额外的首动作目标损失上界仅作诊断，与验收用 KKT 残差分开记录。120 s 恢复不能抵消短时超标。</p>
+<p>本页只涉及单矩形脉冲、已知固定测量延迟、可预见参考的有限合成仿真。尚无连续域稳定性证明或实物验证。桌面默认控制器未更改。</p>
+<p><a href="../../docs/PREVIEW_REPAIR_06_PROTOCOL.md">预登记协议</a> · <a href="frozen/selection.json">冻结记录</a> · <a href="frozen/validation-receipt.json">验收回执</a> · <a href="audit-totals.json">复算汇总</a> · <a href="frozen/research-replay-only.json">研究回放配置</a></p><small id="fingerprint"></small></section>
+</main>
+<script>
+const db=__PAYLOAD__;
+__LOGIC__
+</script></html>

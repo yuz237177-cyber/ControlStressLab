@@ -2,6 +2,8 @@
 import argparse,hashlib,importlib.metadata,json,os,platform,shutil,subprocess,sys,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"src"))
+from controlstresslab import __version__
 
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def call(args,env,log,cwd=ROOT):
@@ -17,8 +19,8 @@ def call(args,env,log,cwd=ROOT):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output",type=Path,default=ROOT/"dist/v1.0.0")
-    parser.add_argument("--work",type=Path,default=ROOT/"outputs/desktop-final-build")
+    parser.add_argument("--output",type=Path,default=ROOT/("dist/v"+__version__))
+    parser.add_argument("--work",type=Path,default=ROOT/("outputs/desktop-build-"+__version__))
     parser.add_argument("--verify",action="store_true")
     parser.add_argument("--reuse-examples",action="store_true",help="复用同一构建工作目录中已完成的示例")
     args=parser.parse_args()
@@ -39,7 +41,17 @@ def main():
     app=output/"ControlStressLab"
     shutil.copyfile(ROOT/"docs/PORTABLE_GUIDE.html",app/"使用说明.html")
     shutil.copyfile(ROOT/"LICENSE",app/"LICENSE.txt")
-    (app/"开始使用.txt").write_text("ControlStressLab v1.0\n解压完整文件夹，双击 ControlStressLab.exe。\n无需安装Python；请保留_internal文件夹。\n先到研究项目页打开完整示例。使用说明见同目录HTML。\n",encoding="utf-8")
+    if (ROOT/"configs/active-second-order-improved.json").is_file():
+        presets_dir=app/"presets";presets_dir.mkdir()
+        for name in ("active-second-order-improved.json","experiment-second-order-improved.json"):
+            shutil.copyfile(ROOT/"configs"/name,presets_dir/name)
+        (app/"启动二阶改进任务.cmd").write_text('@echo off\ncd /d "%~dp0"\nstart "" "%~dp0ControlStressLab.exe" --active-config "%~dp0presets\\active-second-order-improved.json"\n',encoding="ascii")
+    if (ROOT/"configs/active-second-order-pid-papers.json").is_file():
+        presets_dir=app/"presets";presets_dir.mkdir(exist_ok=True)
+        for name in ("active-second-order-pid-papers.json","experiment-second-order-pid-papers.json"):
+            shutil.copyfile(ROOT/"configs"/name,presets_dir/name)
+        (app/"启动文献PID改进任务.cmd").write_text('@echo off\ncd /d "%~dp0"\nstart "" "%~dp0ControlStressLab.exe" --active-config "%~dp0presets\\active-second-order-pid-papers.json"\n',encoding="ascii")
+    (app/"开始使用.txt").write_text("ControlStressLab v"+__version__+"\n解压完整文件夹，双击 ControlStressLab.exe。\n无需安装Python；请保留_internal文件夹。\n先到研究项目页打开完整示例；主动抗扰测试页可比较同预算的工况搜索方法。\n使用说明见同目录HTML。\n",encoding="utf-8")
     notices=app/"THIRD_PARTY_LICENSES";notices.mkdir()
     packages={}
     for name in ("numpy","scipy","matplotlib","PySide6_Essentials","shiboken6","Pillow","contourpy","cycler","fonttools","kiwisolver","packaging","pyparsing","python_dateutil","six","tzdata","pyinstaller"):
@@ -57,7 +69,7 @@ def main():
     python_license=Path(sys.base_prefix)/"LICENSE.txt"
     if python_license.exists():shutil.copyfile(python_license,notices/"PYTHON-LICENSE.txt")
     source_files=list((ROOT/"src/controlstresslab").glob("*.py"))+[ROOT/"ControlStressLab.spec",ROOT/"scripts/desktop_entry.py"]
-    metadata=dict(version="1.0.0",platform=platform.platform(),architecture=platform.machine(),python=platform.python_version(),
+    metadata=dict(version=__version__,platform=platform.platform(),architecture=platform.machine(),python=platform.python_version(),
         dependencies=packages,source_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in source_files},
         example_sha256={p.name:digest(p) for p in examples.glob("*.cslproj")},
         independent_runtime=True,clean_separate_machine_test=False)
@@ -86,7 +98,7 @@ def main():
     print("4/4 保存校验清单与便携ZIP",flush=True)
     checks={p.relative_to(app).as_posix():digest(p) for p in sorted(app.rglob("*")) if p.is_file()}
     (app/"checksums.json").write_text(json.dumps(checks,indent=2,ensure_ascii=False),encoding="utf-8")
-    archive=output.parent/"ControlStressLab-v1.0.0-Windows-x64.zip"
+    archive=output.parent/("ControlStressLab-v"+__version__+"-Windows-x64.zip")
     if archive.exists():raise FileExistsError("ZIP已存在，未覆盖")
     with zipfile.ZipFile(archive,"x",zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for path in sorted(app.rglob("*")):
@@ -95,9 +107,9 @@ def main():
         if z.testzip():raise ValueError("ZIP结构检查失败")
         for name,h in checks.items():
             if hashlib.sha256(z.read("ControlStressLab/"+name)).hexdigest()!=h:raise ValueError("交付文件校验不一致")
-    receipt=dict(version="1.0.0",executable=str(app/"ControlStressLab.exe"),archive=str(archive),sha256=digest(archive),
+    receipt=dict(version=__version__,executable=str(app/"ControlStressLab.exe"),archive=str(archive),sha256=digest(archive),
         bytes=archive.stat().st_size,package_files=len(checks)+1,verified=args.verify,work=str(work))
-    (output.parent/"ControlStressLab-v1.0.0-delivery.json").write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding="utf-8")
+    (output.parent/("ControlStressLab-v"+__version__+"-delivery.json")).write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding="utf-8")
     archive.with_suffix(".sha256.txt").write_text(receipt["sha256"]+"  "+archive.name+"\n",encoding="utf-8")
     print(json.dumps(receipt,ensure_ascii=False),flush=True)
 if __name__=="__main__":main()

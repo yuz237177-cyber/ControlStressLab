@@ -1,6 +1,6 @@
 """Controller stress tests. Demo parameters are synthetic, not measured."""
 
-__version__ = "1.0.0"
+__version__ = "1.1.2"
 
 from .controllers import PID
 from .models import DCMotor, FirstOrder

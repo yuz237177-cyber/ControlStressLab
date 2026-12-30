@@ -21,19 +21,25 @@ def plant(base):
 
 def internal(ad,bd,c,params,dt,delay):
     n=len(ad);use_i=params["ki"]!=0;use_d=params["kd"]!=0;alpha=math.exp(-dt/params["derivative_filter_s"]) if params["derivative_filter_s"] else 0
-    size=n+int(use_i)+int(use_d)+int(use_d and alpha!=0)+delay
+    use_r=use_d and params.get("derivative_reference_weight",0.)!=0
+    size=n+int(use_i)+int(use_d)+int(use_d and alpha!=0)+int(use_r)+int(use_r and alpha!=0)+delay
     def step(state):
         i=n;integral=state[i] if use_i else 0.;i+=int(use_i)
         previous=state[i] if use_d else 0.;i+=int(use_d)
         derivative=state[i] if use_d and alpha else 0.;i+=int(use_d and alpha!=0)
+        previous_r=state[i] if use_r else 0.;i+=int(use_r)
+        derivative_r=state[i] if use_r and alpha else 0.;i+=int(use_r and alpha!=0)
         output=float(c@state[:n]);measurement=state[i] if delay else output
         integral-=params["ki"]*dt*measurement
         derivative=alpha*derivative+(1-alpha)*(measurement-previous)/dt if use_d else 0
-        command=-params["kp"]*measurement+integral-params["kd"]*derivative
+        derivative_r=alpha*derivative_r-(1-alpha)*previous_r/dt if use_r else 0.
+        command=-params["kp"]*measurement+integral-params["kd"]*derivative+params["kd"]*params.get("derivative_reference_weight",0.)*derivative_r
         following=list(ad@state[:n]+bd[:,0]*command)
         if use_i:following.append(integral)
         if use_d:following.append(measurement)
         if use_d and alpha:following.append(derivative)
+        if use_r:following.append(0.)
+        if use_r and alpha:following.append(derivative_r)
         if delay:following+=list(state[i+1:])+[output]
         return following
     return np.column_stack([step(row) for row in np.eye(size)])
@@ -52,7 +58,7 @@ def audit(folder):
         pu=np.array([complex(control.evalfr(gu,v)) for v in z]);pd=np.array([complex(control.evalfr(gd,v)) for v in z])
         alpha=math.exp(-dt/params["derivative_filter_s"]) if params["derivative_filter_s"] else 0
         integ=params["ki"]*dt/(1-q);deriv=params["kd"]*(1-alpha)*(1-q)/dt/(1-alpha*q)
-        cy=params["kp"]+integ+deriv;cr=params["kp"]*params.get("beta",1.)+integ
+        cy=params["kp"]+integ+deriv;cr=params["kp"]*params.get("beta",1.)+integ+params.get("reference_feedforward_gain",0.)+params.get("derivative_reference_weight",0.)*deriv
         loop=pu*cy*q**delay;s=1/(1+loop)
         expected=dict(L=loop,S=s,T=loop*s,Y_R=pu*cr*s,Y_D=pd*s,Y_N=-loop*s,U_N=-cy*q**delay*s)
         worst=0.;compared=0

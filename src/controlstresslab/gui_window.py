@@ -37,10 +37,15 @@ PARAM_LABELS = {"gain_scale": "控制增益尺度", "time_scale": "时间尺度"
     "damping_N_s_m": "阻尼 / (N·s/m)", "stiffness_N_m": "刚度 / (N/m)", "initial_velocity_m_s": "初始速度 / (m/s)",
     "kp": "kp", "ki": "ki", "kd": "kd", "derivative_filter_s": "微分滤波 / s", "beta": "参考权重 beta",
     "relative_degree": "相对阶次", "b0": "名义输入增益 b0", "control_bandwidth": "控制带宽", "observer_bandwidth": "观察器带宽"}
-PARAM_LABELS.update(anti_windup="条件积分抗饱和", offset="直流偏置", frequency_hz="频率 / Hz",
+PARAM_LABELS.update(reference_feedforward_gain="参考前馈增益",anti_windup="启用抗饱和", offset="直流偏置", frequency_hz="频率 / Hz",
     stop_frequency_hz="扫频终点 / Hz", ramp_duration_s="斜坡时长 / s", pulse_width_s="脉冲宽度 / s", hold_s="二值块时长 / s",
     seed="随机种子", output_bound="输出越界阈值", evaluation_start_s="评价起点 / s", recovery_start_s="恢复计时起点 / s",
     recovery_band="恢复误差带", recovery_dwell_s="带内保持时长 / s", recovery_mode="恢复判定", reference_scale="归一化参考尺度")
+PARAM_LABELS.update(derivative_reference_weight="参考微分权重 c",anti_windup_tracking_s="回算时间 / s（0=条件积分）")
+PARAM_LABELS.update(dob_bandwidth="扰动观测带宽 / rad/s",dob_gain="扰动补偿比例",prediction_weight="当前输出预测权重",
+    nominal_mass="观测名义质量 / kg",nominal_damping="观测名义阻尼 / (N·s/m)",nominal_stiffness="观测名义刚度 / (N/m)",
+    lead_time_s="超前时间 / s",lag_time_s="滞后时间 / s")
+PARAM_LABELS.update(smith_filter_s='预测残差滤波 / s',smith_prediction_weight='滤波Smith预测比例')
 
 
 def label(text, name=None):
@@ -146,7 +151,7 @@ class Workbench(QMainWindow):
         surface = QFrame(); surface.setObjectName("workspace")
         main = QVBoxLayout(surface); main.setContentsMargins(18, 8, 18, 12); main.setSpacing(9)
         nav = QHBoxLayout(); nav.setSpacing(2); self.nav = QButtonGroup(self)
-        for index, title in enumerate(("实验对比", "预算整定", "历史实验", "参数扫描", "实验对照", "模型工作台", "频域分析", "研究项目")):
+        for index, title in enumerate(("实验对比", "预算整定", "历史实验", "参数扫描", "实验对照", "模型工作台", "频域分析", "研究项目", "主动抗扰测试")):
             b = button(title); b.setCheckable(True); b.setProperty("nav", True)
             self.nav.addButton(b, index); b.clicked.connect(lambda checked=False, i=index: self.switch_page(i))
             nav.addWidget(b)
@@ -178,6 +183,8 @@ class Workbench(QMainWindow):
         from .gui_projects import ProjectPage
         self.frequency_page=FrequencyPage(self);self.project_page=ProjectPage(self)
         self.pages.addWidget(self.scroll_page(self.frequency_page));self.pages.addWidget(self.scroll_page(self.project_page))
+        from .gui_active import ActivePage
+        self.active_page=ActivePage(self);self.pages.addWidget(self.scroll_page(self.active_page))
         main.addWidget(self.pages, 1)
         footer = QHBoxLayout()
         self.status_label = label("● 准备就绪", "notice"); self.status_label.setWordWrap(True)
@@ -707,6 +714,7 @@ class Workbench(QMainWindow):
         self.tuning_page.set_busy(active)
         self.model_page.set_busy(active)
         self.frequency_page.set_busy(active);self.project_page.set_busy(active)
+        self.active_page.set_busy(active)
         self.profile_list.setEnabled(not active)
         for w in (self.new_button, self.import_button, self.save_button, self.benchmark_start): w.setEnabled(not active)
         self.run_button.setVisible(active or self.pages.currentIndex() == 0)
@@ -812,6 +820,11 @@ class Workbench(QMainWindow):
         loaded = load_result(folder)
         self.loaded = loaded
         self.trace_cache = {}
+        if loaded["manifest"].get("schema_version")=="active-search-1.1":
+            self.current_records=[];self.result_config_hash=None;self.active_page.load_saved(loaded);self.switch_page(8)
+            self.report_button.setEnabled((loaded["folder"]/"report.html").is_file())
+            self.export_button.setEnabled(loaded["verification"]=="校验通过" and loaded["status"].get("artifacts_complete",False))
+            self.status_label.setText("已打开主动抗扰测试 · "+loaded["verification"]);return
         if loaded["manifest"].get("schema_version")=="frequency-1.0":
             self.current_records=[];self.result_config_hash=None;self.frequency_page.load_saved(loaded);self.switch_page(6)
             self.report_button.setEnabled((loaded["folder"]/"report.html").is_file())
@@ -1067,6 +1080,7 @@ def main():
     parser.add_argument("--workspace", type=Path, default=Path.cwd() / "outputs/gui")
     parser.add_argument("--open", type=Path, help="打开已保存的实验目录")
     parser.add_argument("--project",type=Path)
+    parser.add_argument("--active-config",type=Path,help="打开已保存的主动测试协议，等待手动启动")
     parser.add_argument("--desktop-check",type=Path,help=argparse.SUPPRESS)
     parser.add_argument("--layout-check",type=Path,help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -1089,6 +1103,12 @@ def main():
     window.resize(min(1750, screen.width()-40), min(1060, screen.height()-60))
     window.show()
     if args.project:window.project_page.open_folder(args.project)
+    if args.active_config:
+        try:
+            from .active_design import validate_config as validate_active
+            window.active_page.set_config(validate_active(json.loads(args.active_config.read_text(encoding="utf-8-sig"))))
+            window.switch_page(8)
+        except Exception as exc:window.error(exc)
     if args.layout_check:
         from .desktop_checks import run_layout
         QTimer.singleShot(200,lambda:run_layout(window,args.layout_check))

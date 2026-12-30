@@ -58,6 +58,8 @@ def sine_check(base,model,poles,folder,should_cancel=None):
         c["plant"]["initial_output"]=0.
         if "initial_velocity_m_s" in c["plant"]:c["plant"]["initial_velocity_m_s"]=0.
     plant=plant_for_config(c);controller=controller_for(model["controller"],model["parameters"])
+    if callable(getattr(controller,"configure_sampling",None)):
+        controller.configure_sampling(dt,model["delay_samples"]*dt)
     w=2*math.pi/(period*dt);amp=.001*c["conditions"]["reference_scale"];rows=[]
     limit=c["conditions"]["input_limit"]
     for k in range(count):

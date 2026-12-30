@@ -59,6 +59,21 @@ def plant_for(model, factor=1.0):
 
 
 def controller_for(name, params):
+    if name=="PID_aw" and "smith_filter_s" in params:
+        from .observer_compensation import FilteredSmithDOBPID
+        return FilteredSmithDOBPID(**params)
+    if name=="PID_aw" and "dob_bandwidth" in params:
+        from .observer_compensation import PredictiveDOBPID
+        return PredictiveDOBPID(**params)
+    if name=="PID_aw" and "lead_time_s" in params:
+        from .observer_compensation import LeadLagPID
+        return LeadLagPID(**params)
+    if name == "PID_aw" and any(k in params for k in ("beta", "derivative_reference_weight", "anti_windup_tracking_s")):
+        from .extended_controllers import TwoDOFFeedforwardPID
+        return TwoDOFFeedforwardPID(**params)
+    if name == "PID_aw" and "reference_feedforward_gain" in params:
+        from .extended_controllers import ReferenceFeedforwardPID
+        return ReferenceFeedforwardPID(**params)
     cls = {"PI": PID, "PID_aw": PID, "TwoDOF_PID": TwoDOFPID, "LADRC": LinearADRC}[name]
     return cls(**params)
 

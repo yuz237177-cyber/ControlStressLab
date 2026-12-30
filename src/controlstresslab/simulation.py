@@ -172,6 +172,11 @@ def simulate(plant: Plant, controller: Controller, scenario: Scenario, *, fail_f
         plant.reset()
         phase = "controller.reset"
         controller.reset()
+        if callable(getattr(controller,"configure_sampling",None)):
+            phase = "controller.configure_sampling"
+            controller.configure_sampling(scenario.dt_s,scenario.measurement_delay_s)
+            run.controller["sampling"] = dict(dt_s=scenario.dt_s,measurement_delay_s=scenario.measurement_delay_s,
+                information="declared fixed sensor sample age; no true plant state or disturbance")
         noise = scenario.noise_sequence()
         delay = round(scenario.measurement_delay_s / scenario.dt_s)
         samples = round(scenario.duration_s / scenario.dt_s)

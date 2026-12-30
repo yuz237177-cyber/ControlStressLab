@@ -1,0 +1,175 @@
+{
+  "schema": "active-config-1.1",
+  "base": {
+    "schema": "experiment-1.0",
+    "name": "自定义模型实验",
+    "model": "transfer_function",
+    "plant": {
+      "name": "四阶惯性对象",
+      "numerator": [
+        24.0
+      ],
+      "denominator": [
+        1.0,
+        10.0,
+        35.0,
+        50.0,
+        24.0
+      ],
+      "disturbance_numerator": [
+        1.0
+      ],
+      "initial_state": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gain_scale": 1.0,
+      "time_scale": 1.0,
+      "units": {
+        "input": "unit",
+        "output": "unit",
+        "disturbance": "unit"
+      }
+    },
+    "controllers": [
+      {
+        "name": "PI",
+        "parameters": {
+          "kp": 1.5,
+          "ki": 1,
+          "kd": 0,
+          "anti_windup": false,
+          "derivative_filter_s": 0.03
+        }
+      },
+      {
+        "name": "PID_aw",
+        "parameters": {
+          "kp": 1.5,
+          "ki": 1,
+          "kd": 0.1,
+          "anti_windup": true,
+          "derivative_filter_s": 0.03
+        }
+      },
+      {
+        "name": "TwoDOF_PID",
+        "parameters": {
+          "kp": 1.5,
+          "ki": 1,
+          "kd": 0.1,
+          "anti_windup": true,
+          "derivative_filter_s": 0.03,
+          "beta": 0.6
+        }
+      },
+      {
+        "name": "LADRC",
+        "parameters": {
+          "relative_degree": 1,
+          "b0": 1,
+          "control_bandwidth": 2.5,
+          "observer_bandwidth": 10
+        }
+      }
+    ],
+    "selected_controllers": [
+      "PID_aw"
+    ],
+    "reference": {
+      "kind": "step",
+      "amplitude": 1.0,
+      "offset": 0.0,
+      "start_s": 0.5,
+      "frequency_hz": 0.25,
+      "stop_frequency_hz": 0.8,
+      "ramp_duration_s": 4.0,
+      "pulse_width_s": 1.0,
+      "hold_s": 0.5,
+      "seed": 42
+    },
+    "disturbance": {
+      "kind": "pulse",
+      "amplitude": 0.2,
+      "offset": 0.0,
+      "start_s": 4.2,
+      "frequency_hz": 0.25,
+      "stop_frequency_hz": 0.8,
+      "ramp_duration_s": 4.0,
+      "pulse_width_s": 1.2,
+      "hold_s": 0.5,
+      "seed": 42
+    },
+    "conditions": {
+      "dt_s": 0.02,
+      "duration_s": 12.0,
+      "input_limit": 3.0,
+      "output_bound": 40.0,
+      "noise_std": 0.005,
+      "measurement_delay_s": 0.0,
+      "seed": 42,
+      "evaluation_start_s": 0.5,
+      "recovery_start_s": 0.5,
+      "recovery_band": 0.02,
+      "recovery_dwell_s": 0.5,
+      "recovery_mode": "tracking_only",
+      "reference_scale": 1.0
+    }
+  },
+  "controller": "PID_aw",
+  "axes": [
+    {
+      "key": "plant.time_scale",
+      "low": 0.5,
+      "high": 1.8
+    },
+    {
+      "key": "conditions.measurement_delay_s",
+      "low": 0.0,
+      "high": 0.3
+    },
+    {
+      "key": "disturbance.amplitude",
+      "low": -2.0,
+      "high": 2.0
+    },
+    {
+      "key": "disturbance.start_s",
+      "low": 1.2,
+      "high": 7.8
+    },
+    {
+      "key": "disturbance.pulse_width_s",
+      "low": 0.6,
+      "high": 2.4
+    }
+  ],
+  "thresholds": {
+    "error_max": 0.25,
+    "saturation_max": 0.1,
+    "variation_max": 2.0
+  },
+  "methods": [
+    "random",
+    "space_filling",
+    "adaptive",
+    "no_allocation",
+    "no_diversity",
+    "no_exploration"
+  ],
+  "seeds": [
+    1101,
+    1102,
+    1103
+  ],
+  "pool_size": 96,
+  "budget": 24,
+  "initial": 6,
+  "holdout_size": 12,
+  "exploration_every": 4,
+  "novelty_radius": 0.2,
+  "max_runs": 1000,
+  "max_intervals": 2000000
+}

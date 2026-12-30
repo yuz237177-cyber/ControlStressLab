@@ -29,6 +29,17 @@ from controlstresslab.benchmark_design import DEFAULT_CONFIG
 
 @unittest.skipUnless(AVAILABLE, "optional GUI dependencies are not installed")
 class DesktopChecks(unittest.TestCase):
+    def test_paper_pid_weights_survive_form_and_real_worker(self):
+        c=presets()[1]
+        c["selected_controllers"]=["PID_aw"]
+        c["controllers"][1]["parameters"].update(kp=1.156496746315343,ki=.398490081951385,kd=1.4242561513507088,
+            derivative_filter_s=.07366916310148211,reference_feedforward_gain=4.,beta=1.,derivative_reference_weight=.5,anti_windup_tracking_s=.3)
+        self.w.apply_config(c)
+        self.assertEqual(self.w.collect_config()["controllers"][1]["parameters"],c["controllers"][1]["parameters"])
+        self.w.start_job("experiment",c);self.wait_job()
+        self.assertFalse(self.errors,self.errors)
+        self.assertEqual(self.w.current_records[0]["controller"]["derivative_reference_weight"],.5)
+        self.assertEqual(self.w.current_records[0]["controller"]["anti_windup_tracking_s"],.3)
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -75,6 +86,24 @@ class DesktopChecks(unittest.TestCase):
         self.w.ref_amplitude.setValue(.6)
         from controlstresslab.experiment import scenario_for
         self.assertEqual(set(scenario_for(self.w.collect_config()).reference.values), {.6})
+
+    def test_active_testing_worker_charts_and_case_reuse(self):
+        from test_active import small
+        page=self.w.active_page;page.set_config(small());self.w.switch_page(8)
+        QTest.mouseClick(page.start_button,Qt.MouseButton.LeftButton)
+        self.assertTrue(self.w.running);self.assertFalse(page.editor.isEnabled())
+        self.wait_job();self.assertFalse(self.errors,self.errors)
+        self.assertEqual(self.w.pages.currentIndex(),8)
+        self.assertEqual(self.w.loaded["verification"],"校验通过")
+        self.assertEqual(page.table.rowCount(),6)
+        self.assertEqual(len(list((self.w.loaded["folder"]/"figures").glob("*.png"))),5)
+        for mode in ("discovery","coverage","violations","map","trajectory"):
+            page.mode.setCurrentIndex(page.mode.findData(mode));page.redraw();self.app.processEvents()
+            self.assertTrue(page.figure.axes)
+        page.case.setCurrentIndex(3);expected=page.selected()["run_config"]
+        page.use_case();self.wait_job();self.assertFalse(self.errors,self.errors)
+        self.assertEqual(self.w.loaded["manifest"]["config"],expected)
+        page.budget.setText("6");self.assertIn("草稿已修改",page.note.text())
 
     def test_actual_button_run_matches_cli_and_plot_modes(self):
         self.w.apply_config(presets()[1])

@@ -11,6 +11,10 @@ COMPILER="sampled-pid-1.0"
 def compile_model(base,name):
     base=validate_config(base)
     if name not in SUPPORTED:raise ValueError("频域仅支持PI/PID族，LADRC未建立对应模型")
+    definition=next(d["parameters"] for d in base["controllers"] if d["name"]==name)
+    if any(k in definition for k in ("dob_bandwidth","lead_time_s")):
+        from .compensation_model import linearize
+        return linearize(base,name)
     p=base["plant"] if base["model"]=="transfer_function" else template(base["model"],base["plant"])
     ad,bd=sampled(p,base["conditions"]["dt_s"]);_,_,c,_=continuous(p)
     c=np.array(c)[0];n=len(ad);dt=base["conditions"]["dt_s"]
@@ -20,6 +24,8 @@ def compile_model(base,name):
     kp,ki,kd=(params[k] for k in ("kp","ki","kd"))
     alpha=math.exp(-dt/params["derivative_filter_s"]) if params["derivative_filter_s"] else 0.
     labels=(["integral"] if ki else [])+(["previous_measurement"] if kd else [])+(["filtered_derivative"] if kd and alpha else [])
+    reference_d = kd*params.get("derivative_reference_weight", 0.)
+    labels += (["previous_reference"] if reference_d else [])+(["filtered_reference_derivative"] if reference_d and alpha else [])
     m=len(labels);ac=np.zeros((m,m));br=np.zeros(m);bm=np.zeros(m);cu=np.zeros(m)
     if ki:
         i=labels.index("integral");ac[i,i]=1; br[i]=ki*dt;bm[i]=-ki*dt;cu[i]=1
@@ -28,7 +34,12 @@ def compile_model(base,name):
         if alpha:
             j=labels.index("filtered_derivative");ac[j,j]=alpha;ac[j,i]=-(1-alpha)/dt
             bm[j]=(1-alpha)/dt;cu[j]=-kd*alpha
-    dr=kp*params.get("beta",1.)+ki*dt
+    if reference_d:
+        i=labels.index("previous_reference");br[i]=1.;cu[i]=-reference_d*(1-alpha)/dt
+        if alpha:
+            j=labels.index("filtered_reference_derivative");ac[j,j]=alpha;ac[j,i]=-(1-alpha)/dt
+            br[j]=(1-alpha)/dt;cu[j]=reference_d*alpha
+    dr=kp*params.get("beta",1.)+ki*dt+params.get("reference_feedforward_gain",0.)+reference_d*(1-alpha)/dt
     dm=-kp-ki*dt-kd*(1-alpha)/dt
     size=n+m+delay;measure=np.zeros(size)
     if delay:measure[n+m]=1.
@@ -53,11 +64,14 @@ def compile_model(base,name):
         assumptions="zero-deviation LTI; no saturation; conditional integration inactive; no mode cancellation")
 
 def response(model,omega):
+    if model.get("compiler")=="compensation-step-1.0":
+        from .compensation_model import channels
+        return channels(model,omega)
     w=np.atleast_1d(omega);dt=model["dt_s"];p=model["plant"];a=np.array(p["A"]);b=np.array(p["B"]);c=np.array(p["C"])
     params=model["parameters"];q=np.exp(-1j*w*dt)
     alpha=math.exp(-dt/params["derivative_filter_s"]) if params["derivative_filter_s"] else 0.
     integral=params["ki"]*dt/(1-q);derivative=params["kd"]*(1-alpha)*(1-q)/(dt*(1-alpha*q))
-    cy=params["kp"]+integral+derivative;cr=params["kp"]*params.get("beta",1.)+integral
+    cy=params["kp"]+integral+derivative;cr=params["kp"]*params.get("beta",1.)+integral+params.get("reference_feedforward_gain",0.)+params.get("derivative_reference_weight",0.)*derivative
     gu=np.full(len(w),complex(np.nan,np.nan));gd=gu.copy()
     for i,z in enumerate(1/q):
         matrix=z*np.eye(len(a))-a

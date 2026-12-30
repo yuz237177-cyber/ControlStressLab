@@ -41,7 +41,7 @@ def check_pid(rows,record,payload):
     """Recompute measurement availability, clipped actions and conditional integration."""
     p={k:v for k,v in record["controller"].items() if k not in ("type","params_recorded")}
     dt=payload["dt_s"];delay=round(payload["measurement_delay_s"]/dt)
-    integral=derivative=0.;previous=None
+    integral=derivative=reference_derivative=0.;previous=previous_reference=None
     alpha=math.exp(-dt/p["derivative_filter_s"]) if p["derivative_filter_s"] else 0.
     for index,row in enumerate(rows):
         if row["output"]=="":continue
@@ -52,13 +52,19 @@ def check_pid(rows,record,payload):
         error=row["reference"]-available
         raw=0. if previous is None else (available-previous)/dt
         derivative=alpha*derivative+(1-alpha)*raw
+        ref_raw=0. if previous_reference is None else (row["reference"]-previous_reference)/dt
+        reference_derivative=alpha*reference_derivative+(1-alpha)*ref_raw
+        if p["ki"] == 0:integral=0.
         pending=integral+p["ki"]*error*dt
-        requested=p["kp"]*(p.get("beta",1.)*row["reference"]-available)+pending-p["kd"]*derivative
+        requested=p["kp"]*(p.get("beta",1.)*row["reference"]-available)+pending-p["kd"]*derivative+p.get("reference_feedforward_gain",0.)*row["reference"]+p["kd"]*p.get("derivative_reference_weight",0.)*reference_derivative
         applied=max(-payload["input_limit"],min(payload["input_limit"],requested))
         assert math.isclose(row["requested_input"],requested,rel_tol=1e-9,abs_tol=1e-10),(record["case_id"],index,"PID request")
         assert math.isclose(row["applied_input"],applied,rel_tol=1e-9,abs_tol=1e-10)
-        if not (p["anti_windup"] and error*(requested-applied)>0):integral=pending
+        if p["anti_windup"] and p.get("anti_windup_tracking_s",0.):
+            integral=pending+dt/p["anti_windup_tracking_s"]*(applied-requested) if p["ki"] else 0.
+        elif not (p["anti_windup"] and error*(requested-applied)>0):integral=pending
         previous=available
+        previous_reference=row["reference"]
 
 
 def audit(folder):

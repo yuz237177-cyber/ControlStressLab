@@ -37,6 +37,9 @@ def main():
             elif request["kind"] == "frequency":
                 from .frequency import execute as analyze
                 report,failed=analyze(args.output,request["config"],plots=True,progress=progress,should_cancel=args.cancel.exists)
+            elif request["kind"] == "active":
+                from .active import execute as active
+                report,failed=active(args.output,request["config"],plots=True,progress=progress,should_cancel=args.cancel.exists)
             elif request["kind"]=="project_export":
                 from .projects import export_bundle
                 report=export_bundle(request["config"]["folder"],request["config"]["destination"],args.cancel.exists);failed=0

@@ -146,7 +146,15 @@ def validate_config(value):
     if [x.get("name") for x in definitions if isinstance(x, dict)] != list(CONTROLLERS): raise ValueError("控制器定义或顺序无效")
     for definition, default in zip(definitions, defaults["controllers"]):
         keys(definition, default, "控制器")
-        keys(definition["parameters"], default["parameters"], definition["name"])
+        expected=set(default["parameters"])
+        if definition["name"]=="PID_aw":
+            expected.update(k for k in ("reference_feedforward_gain", "beta", "derivative_reference_weight", "anti_windup_tracking_s",
+                "dob_bandwidth","dob_gain","prediction_weight","nominal_mass","nominal_damping","nominal_stiffness","lead_time_s","lag_time_s","smith_filter_s","smith_prediction_weight") if k in definition["parameters"])
+            observer="dob_bandwidth" in definition["parameters"];lead="lead_time_s" in definition["parameters"]
+            if any(k in definition['parameters'] for k in ('smith_filter_s','smith_prediction_weight')) and (not observer or 'smith_filter_s' not in definition['parameters']):raise ValueError('滤波预测分支需要显式的DOB和Smith滤波参数')
+            if observer and lead:raise ValueError("本轮观测补偿与超前滞后需分别比较")
+            if observer and config["model"]!="second_order":raise ValueError("当前名义观测器限定二阶质量弹簧对象")
+        keys(definition["parameters"], expected, definition["name"])
         for key, v in definition["parameters"].items():
             if key == "anti_windup":
                 if type(v) is not bool: raise ValueError("anti_windup必须为布尔值")
@@ -176,6 +184,10 @@ def validate_config(value):
     if type(c["seed"]) is not int or not 0 <= c["seed"] < 2**32: raise ValueError("噪声种子必须为非负整数")
     if c["reference_scale"] <= 0: raise ValueError("参考尺度必须为正")
     s = scenario_for(config)
+    for definition in definitions:
+        tracking = definition["parameters"].get("anti_windup_tracking_s", 0.)
+        if tracking and s.dt_s > tracking*(1+1e-12):
+            raise ValueError("显式回算抗饱和要求采样周期不大于跟踪时间常数")
     for definition in definitions:
         if definition["name"] in names and definition["name"] == "LADRC" and definition["parameters"]["observer_bandwidth"]*s.dt_s > 0.2+1e-14:
             raise ValueError("LADRC观察器带宽×采样周期需≤0.2，请降低带宽或减小采样周期")
@@ -309,7 +321,7 @@ def load_result(folder):
         verification = "校验不一致" if problems else "校验通过"
     if manifest.get("schema_version") == "experiment-1.0":
         records = json.loads((folder / "results.json").read_text(encoding="utf8")) if (folder / "results.json").exists() else [json.loads(p.read_text(encoding="utf8")) for p in sorted((folder / "runs").glob("*.json"))]
-    elif manifest.get("schema_version") in ("coverage-1.0", "benchmark-1.0", "robustness-1.0", "comparison-1.0", "tuning-search-1.0", "tuning-validation-1.0"):
+    elif manifest.get("schema_version") in ("coverage-1.0", "benchmark-1.0", "robustness-1.0", "comparison-1.0", "tuning-search-1.0", "tuning-validation-1.0", "active-search-1.1", "refinement-search-1.1", "refinement-validation-1.1"):
         records = [json.loads(p.read_text(encoding="utf8")) for p in sorted((folder / "runs").glob("*.json"))]
     else:
         records = []  # Historical motor scans retain their original HTML/schema.

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐拍回放 · ControlStressLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1117;color:#edf4ff;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1520px;margin:auto;padding:24px 3vw}header,.bar,.actions,.links{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header,.bar{justify-content:space-between}small,.note{color:#9baec5;font-size:13px}small{letter-spacing:2px}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:17px}a{color:#8fc6ff;text-decoration:none}
+button,select{font:inherit;background:#1b2735;color:inherit;border:1px solid #3b4f68;padding:6px 12px;border-radius:4px;cursor:pointer}
+button:hover,button:focus,select:focus{border-color:#59e0c1}select{max-width:100%}
+#desc{margin:8px 0 16px;color:#c2d1e3}.stage{background:#111b26;border:1px solid #263343;border-radius:8px;padding:14px 18px}
+.metrics{display:flex;flex-wrap:wrap;gap:12px 30px;margin:8px 0}.old{color:#ffac83}.new{color:#52dfc0}.bad{color:#ff918d}
+#chart{width:100%;display:block;cursor:crosshair;touch-action:pan-y}input{accent-color:#52dfc0;flex:1;min-width:120px}
+output{font:bold 17px Consolas,monospace}#energies{overflow-x:auto;margin:18px 0 10px}table{width:100%;white-space:nowrap;border-collapse:collapse}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid #263343}th:first-child,td:first-child{text-align:left}th{color:#b9c9de;font-weight:normal}
+.links{margin-top:15px}#numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#numbers>div{background:#172230;border-left:2px solid #405670;padding:6px 12px}#numbers strong{font-size:17px}
+#play{min-width:75px;background:#1b574e;border-color:#349481}
+#reserve{color:#d6b6ff;font-size:14px;margin-top:8px}
+@media(max-width:760px){main{padding:12px}.stage{padding:10px}#numbers{display:block}#numbers>div{margin-bottom:5px}.actions{gap:5px}button{padding:5px 7px}body{font-size:14px}}
+</style>
+<main>
+<header><div><small>CONTROLSTRESSLAB　 /　 REPLAY</small><h1>反例逐拍回放</h1></div>
+<div class="actions"><select id="cases" aria-label="选择工况"></select><a href="report.html">完整报告 ↗</a></div></header>
+<p id="desc"></p>
+<section class="stage">
+<div class="bar"><div id="metrics" class="metrics"></div>
+<div class="actions"><button id="full">全程</button><button id="step">起步</button><button id="onset">加载</button><button id="off">撤载</button><button id="peak" hidden>预留峰值</button></div></div>
+<div id="numbers"></div>
+<p id="reserve" hidden></p>
+<canvas id="chart" aria-label="按时间同步的输出偏差、估计扰动力和控制力曲线"></canvas>
+<div class="actions"><button id="play">播放</button><button id="back" aria-label="上一拍">−</button>
+<input type="range" min="0" max="600" step="1" id="time" aria-label="采样时刻"><button id="next" aria-label="下一拍">+</button>
+<output id="t"></output></div>
+<p class="note">每拍 20 ms。拖动滑块或点击曲线查看同一时刻的读数。橙色虚线为对照，绿色实线为候选，白色点线为实际扰动，棕色区域为加载时段。</p>
+<p id="prior" class="note"></p>
+</section>
+<div id="energies"></div>
+<p class="note">各段为原参考平方误差积分，单位 mm²·s。起步段为 0.50–1.20 秒。首个可区分采样为加载时刻加一拍及测量延迟。全窗 5% 对应 7,187.5 mm²·s。真实扰动仅供离线对照。</p>
+<div id="links" class="links"></div>
+<p class="note">收录诊断工况及其对照。已复核的开发回归和新验收还收录双方超标项、候选最坏误差、最大动作与误差增加最多的工况。所有指标按未取整值判定。</p>
+</main>
+<script>
+"use strict";
+const data=/*EVIDENCE*/;
+const $=id=>document.getElementById(id), canvas=$('chart'), ctx=canvas.getContext('2d');
+let c, k=0, lo=0, hi=600, timer, left=60, plot;
+const fmt=(x,p=3)=>x==null?'—':x.toFixed(p);
+const pct=x=>fmt(x*100,4)+'%';
+const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+const loadAt=i=>i>=Math.round(c.start*50)&&i<Math.round((c.start+c.width)*50)?c.force:0;
+data.forEach((v,i)=>$('cases').add(new Option(v.label+'　'+fmt(v.mass,2)+' kg　'+pct(v.new.nrmse),i)));
+function choose(i){
+  stop(); c=data[i];
+  $('desc').textContent=fmt(c.mass,3)+' kg　 /　延迟 '+fmt(c.delay,2)+' s　 /　'+
+    (c.force?fmt(c.force,2)+' N　'+fmt(c.start,2)+'–'+fmt(c.start+c.width,2)+' s':'无扰动')+'　 /　噪声种子 '+c.seed;
+  $('onset').disabled=$('off').disabled=!c.force;
+  $('peak').hidden=$('reserve').hidden=!c.new.extra;
+  $('peak').disabled=!c.new.extra?.some(v=>v>0);
+  $('metrics').innerHTML=['old','new'].map((key,i)=>'<strong class="'+key+'">'+
+    (i?c.candidate:c.baseline)+'　'+pct(c[key].nrmse)+'　'+fmt(c[key].tv)+' /s'+
+    (c[key].passed?'':'　<span class="bad">未通过</span>')+'</strong>').join('');
+  const names=c.force?['起步','扰动前余段','首次可辨前','负载余段','撤载后']:['起步','其余'];
+  $('energies').innerHTML='<table><tr><th>误差分段</th>'+names.concat('合计').map(n=>'<th>'+n+'</th>').join('')+'</tr>'+
+    ['old','new'].map((key,j)=>{const s=c[key].squared_error_m2_s;return '<tr class="'+key+'"><td>'+(j?c.candidate:c.baseline)+
+      '</td>'+s.concat(s.reduce((a,b)=>a+b,0)).map(e=>'<td>'+fmt(1e6*e,1)+'</td>').join('')+'</tr>'}).join('')+'</table>';
+  $('links').replaceChildren();
+  for(const key of ['old','new']) for(const [file,name] of [['trace.csv','轨迹'],['observer.csv','观测器']]){
+    const a=document.createElement('a');a.href=c[key].trace.replace('trace.csv',file);
+    a.textContent=(key==='old'?c.baseline:c.candidate)+' '+name+' CSV ↗'; $('links').append(a);
+  }
+  $('prior').textContent=c.new.switch==null?'':'蓝色点线标出 '+fmt(c.new.switch/50,2)+' s，候选在此前连续 45 拍估计扰动力绝对值达到 1 N 后，提高长脉冲权重。';
+  if(c.baseline==='C12')focusTime(3.24,2,4.2);else focusTime(c.force?c.start:.5,0,12);
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+function focusTime(t,a,b){stop(); lo=clamp(Math.round(50*a),0,600);hi=clamp(Math.round(50*b),0,600);setT(Math.round(t*50))}
+function setT(i){
+  k=clamp(i,0,600);if(k<lo||k>hi){lo=0;hi=600}
+  $('time').value=k;$('t').value=fmt(k/50,2)+' s';
+  if(c.new.extra){
+    const state=k<c.new.decision?'待判定':(!c.new.enabled?'已检测到负载，未启用':c.delay?'已启用':'零延迟，预留为零');
+    $('reserve').textContent='紫色虚线为内部目标相对原参考的偏移　'+fmt(c.new.target[k],2)+' mm　 /　本拍额外预留 '+fmt(c.new.extra[k],2)+' mm　 /　'+fmt(c.new.decision/50,2)+' s 决策 · '+state;
+  }
+  $('numbers').innerHTML=[['输出 − 参考','error','mm'],['估计扰动力','estimate','N'],['实际控制力','applied','N']].map(([label,field,unit])=>
+    '<div>'+label+'　<strong class="old">'+fmt(c.old[field][k])+'</strong>　<strong class="new">'+fmt(c.new[field][k])+'</strong> '+unit+'</div>').join('');
+  draw();
+}
+function draw(){
+  const w=canvas.clientWidth,h=w<700?445:490,ratio=window.devicePixelRatio||1;
+  canvas.height=h*ratio;canvas.width=w*ratio;canvas.style.height=h+'px';ctx.scale(ratio,ratio);
+  plot=w-left-15;const x=i=>left+plot*(i-lo)/(hi-lo);
+  const line=(x1,y1,x2,y2,color)=>{ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
+  const rows=[['error','偏差 mm',10],['estimate','扰动 N',2.2],['applied','控制 N',5.3]];
+  rows.forEach(([field,name,min],r)=>{
+    const top=r*(h-22)/3+22,bottom=(r+1)*(h-22)/3-7;
+    const values=[c.old[field],c.new[field]];
+    if(r===0&&c.new.target)values.push(c.new.target);
+    const colors=['#ffac83','#52dfc0',r?'#dbe6f2':'#ce9aff'];
+    let m=min;if(!r)for(const a of values)for(const v of a.slice(lo,hi+1))m=Math.max(m,Math.ceil(Math.abs(v)*1.05/10)*10);
+    const y=v=>(top+bottom)/2-v*(bottom-top)/(2*m);
+    ctx.font='bold 12px "Microsoft YaHei",sans-serif';ctx.fillStyle='#d0deee';ctx.textAlign='left';ctx.fillText(name,0,top-6);
+    if(c.force){const a=clamp(c.start*50,lo,hi),b=clamp((c.start+c.width)*50,lo,hi);
+      ctx.fillStyle='#dca03c20';ctx.fillRect(x(a),top,x(b)-x(a),bottom-top)}
+    ctx.lineWidth=1;ctx.setLineDash([]);ctx.textAlign='right';ctx.fillStyle='#91aac5';
+    for(const v of [-m,0,m]){line(left,y(v),w-15,y(v),v?'#233447':'#44596d');ctx.fillText(v,left-8,y(v)+4)}
+    const n=w<700?4:8;
+    for(let j=0;j<=n;j++){const i=lo+(hi-lo)*j/n;line(x(i),top,x(i),bottom,'#233447');
+      if(r===2){ctx.textAlign=j===n?'right':'center';ctx.fillText(fmt(i/50,2),x(i),h-6)}}
+    if(r===1)values.push(Array.from({length:601},(_,i)=>loadAt(i)));
+    values.forEach((a,j)=>{
+      ctx.strokeStyle=colors[j];ctx.lineWidth=j===2?1.4:2;
+      ctx.setLineDash([[6,4],[],[2,3]][j]);ctx.beginPath();
+      for(let i=lo;i<=hi;i++){const v=a[Math.min(i,a.length-1)];if(i===lo)ctx.moveTo(x(i),y(v));
+        else {if(r)ctx.lineTo(x(i),y(a[i-1]));ctx.lineTo(x(i),y(v))}}
+      ctx.stroke();
+    });
+    ctx.lineWidth=1;
+    if(c.new.switch!=null && c.new.switch>=lo && c.new.switch<=hi){
+      ctx.setLineDash([3,4]);line(x(c.new.switch),top,x(c.new.switch),bottom,'#74afff')}
+    ctx.setLineDash([]);line(x(k),top,x(k),bottom,'#e5edfa');
+    for(const [j,a] of values.entries())if(a[k]!=null){
+      ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(x(k),y(a[k]),3,0,Math.PI*2);ctx.fill()}
+  });
+}
+$('cases').onchange=e=>choose(Number(e.target.value));
+$('time').oninput=e=>{stop();setT(Number(e.target.value))};
+$('back').onclick=()=>{stop();setT(k-1)};$('next').onclick=()=>{stop();setT(k+1)};
+$('play').onclick=()=>{if(timer){stop();return}if(k===hi)setT(lo);$('play').textContent='暂停';
+  timer=setInterval(()=>{setT(k+1);if(k===hi)stop()},20)};
+$('full').onclick=()=>focusTime(k/50,0,12);$('step').onclick=()=>focusTime(.5,0,1.5);
+$('onset').onclick=()=>focusTime(c.start,c.start-.35,c.start+1.1);
+$('peak').onclick=()=>{const t=c.new.extra.indexOf(Math.max(...c.new.extra))/50;focusTime(t,t-1,t+1)};
+$('off').onclick=()=>{const t=c.start+c.width;focusTime(t,t-.35,t+1.25)};
+canvas.onpointerdown=e=>{stop();setT(clamp(Math.round(lo+(hi-lo)*(e.offsetX-left)/plot),lo,hi))};
+window.onresize=draw;choose(0);
+</script></html>

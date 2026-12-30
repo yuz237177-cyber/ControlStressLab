@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第七组 · 制动时机与加载识别 | ControlStressLab</title>
+<style>
+:root{--ink:#142e46;--muted:#4a6276;--green:#006f62;--red:#b13a22;--line:#d7e2e9;--pale:#f2f7f9;--gap:clamp(14px,3vw,32px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer{background:#102b41;color:#f8fbfe}
+header{border-top:5px solid #30b2a4;padding:22px 0 30px}
+main,.inner{margin:auto;width:min(1190px,94%)}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(26px,4vw,39px);line-height:1.35;letter-spacing:.02em;margin-top:13px}
+h2{font-size:22px}h3{font-size:16px}small,.minor{font-size:13px;color:var(--muted)}
+.brand{font:600 13px system-ui;letter-spacing:.11em;color:#8ae2d9}
+header p{max-width:950px;color:#d8e5ef}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
+nav a,footer a{color:#9edfd9}
+section,.metrics{margin:18px 0;background:white;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
+section{padding:var(--gap);scroll-margin-top:10px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr)}
+.metrics div{padding:16px var(--gap);border-right:1px solid var(--line)}
+strong{font-weight:700}.metrics b{font-size:clamp(20px,3.1vw,32px);line-height:1.55;display:block}
+.bad{color:var(--red)}.good{color:var(--green)}
+.wrap{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:7px;margin-bottom:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-size:13px}
+td,th{padding:9px 12px;border-bottom:1px solid #e4edf2;text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{background:#eaf2f5;position:sticky;top:0;z-index:1;font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f3fbfa}
+.flex{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
+select,input,button{font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #adbfcb;border-radius:7px;max-width:100%;padding:7px 11px}
+button{cursor:pointer}button:hover,button:focus-visible{background:#e2f7f4}
+input[type=range]{flex:1;min-width:80px;accent-color:var(--green);padding:0}
+output{font-weight:700;min-width:5em;text-align:center}
+#plot,#plot svg,img{display:block;width:100%;height:auto}
+#plot{min-height:110px;background:#fcfdfe;border-radius:8px}
+#plot svg{touch-action:pan-y}
+.notice{padding:14px 17px;background:#eaf7f5;border-left:4px solid var(--green);margin-top:14px}
+.note{background:#fff5ed;border-color:#ba5225}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+figure{margin:0;padding:10px;border:1px solid var(--line);border-radius:10px}
+figcaption{display:flex;gap:12px;font-size:13px;align-items:center;padding:3px 6px 10px}
+figcaption b{flex:1}
+footer{padding:22px 0;font-size:13px}footer p{color:#d2e1ee}
+@media(max-width:720px){.metrics{grid-template-columns:1fr 1fr}.metrics div{border-bottom:1px solid var(--line)}
+.gallery{grid-template-columns:1fr}h2{font-size:19px}td,th{padding:7px 9px}#plot{overflow:auto}#plot svg{min-width:575px}
+body{font-size:14px}#query{width:100%}}
+@media print{body{background:white}section,figure{break-inside:avoid}.wrap{max-height:none;overflow:visible}#detail,nav,.flex{display:none}.gallery{display:block}header,footer{background:white;color:var(--ink)}header p,footer p{color:var(--ink)}}
+</style>
+<header><div class="inner">
+<div class="brand">CONTROLSTRESSLAB　 /　 V1.1　 /　 07</div>
+<h1>短脉冲制动提前，重质量加载仍是难点</h1>
+<p>冻结后在 324 条新输入上对比 C29 与 C34。C34 修复了 2 条短脉冲，仍有 4 条超过 5%。最坏误差出现在 1.8 kg 的持续负载上。仅覆盖本组二阶合成仿真。</p>
+<nav><a href="#result">验收</a><a href="#replay">逐拍回放</a><a href="#limits">动作时限</a><a href="#figures">图表</a><a href="#detail">逐条查询</a><a href="#audit">独立复算</a></nav>
+</div></header>
+<main>
+<div id="cards" class="metrics"></div>
+<section id="result">
+<h2>01　同输入验收</h2>
+<p>各工况按未舍入的 NRMSE、动作、截断和求解结果独立判定。两组使用完全相同的噪声与物理输入。评分始终相对原外部参考。所有编号从 0 开始。</p>
+<div class="wrap"><table id="blocks"></table></div>
+<p id="diff"></p>
+<details><summary>按方向、质量、起点和脉宽比较</summary><p class="minor">下列分组相互重叠。短脉冲表示脉宽不超过 0.80 s。</p><div class="wrap"><table id="parts"></table></div></details>
+<div class="notice">C34 只在延迟 5 拍、估计质量 ≤ 0.8 kg，且连续 10 拍估计扰动力 ≤ −1.25 N 时登记首次强负载。以这段的首拍为起点，第 20 至 35 拍把轻质量脉宽系数从 4 临时改成 −2。持续负载切换优先。没有输入当前试验的真实质量、扰动或未来噪声。</div>
+</section>
+<section id="replay">
+<h2>02　逐拍回放</h2>
+<p>选择一对输入记录，拖动时间条或单击曲线。位置偏差是输出减去外部参考。残差是到达的测量减去延迟对齐的无载预测。</p>
+<div class="flex"><select id="pick" aria-label="回放编号"></select>
+<select id="signal" aria-label="绘图信号"><option value="error_mm">位置偏差 / mm</option><option value="applied_N">实际控制力 / N</option><option value="estimated_force_N">估计扰动力 / N</option><option value="signed_residual_mm">测量残差 / mm</option><option value="alpha">脉宽系数 α</option></select></div>
+<p id="caseMeta" class="minor"></p>
+<div id="plot"></div>
+<div class="flex"><button id="prev">上一拍</button><input id="sample" aria-label="采样时刻" type="range"><button id="next">下一拍</button><output id="time"></output></div>
+<div class="wrap"><table id="values"></table></div>
+<p class="minor" id="same"></p>
+<a href="replay-segments.csv">分段平方误差</a>　<a href="replay-samples.csv">逐拍 CSV</a>　<a href="fixed-history-weights.csv">同历史权重</a>
+</section>
+<section id="limits">
+<h2>03　四条未通过工况，什么时候再改动作已经太晚</h2>
+<div class="wrap"><table id="deadlines"></table></div>
+<p>保留所列时刻之前的实控力，之后只保留 ±5 N。用真实质量和扰动计算每个采样点的可达位置区间，再累计原参考到区间的最短距离平方。各采样点可分别选择最有利的动作，得到偏乐观的误差下界。</p>
+<p class="notice note">下界越过 5% 仅说明这段已执行动作使后续补救来不及。前一拍低于 5% 也不能保证能救回。离线诊断中的真实参数和未来信息均未用于控制。</p>
+<img src="../../docs/design/preview-repair-07-history.png" alt="四条失败轨迹的下界首次越过门槛">
+<a href="../../docs/design/preview-repair-07-history.svg">下界矢量图</a>　<a href="history-bounds.csv">时限摘要</a>　<a href="history-bound-samples.csv">逐拍下界</a>　<a href="heavy-samples.csv">重质量速度与位置差</a>　<a href="heavy-cost-difference.csv">分时段贡献</a>
+</section>
+<section id="figures">
+<h2>04　诊断和验收图表</h2>
+<p>第六组 #268 和 #269 现已纳入开发。它们与本轮同编号输入的噪声不同。点图可查看原图，SVG 可放大查看。</p>
+<div id="gallery" class="gallery"></div>
+</section>
+<section id="detail">
+<h2>05　逐条追溯</h2>
+<div class="flex">
+<select id="set" aria-label="数据集"><option value="fresh">冻结后验收</option><option value="dev">开发回归</option></select>
+<select id="filter" aria-label="过滤条件"><option>全部</option><option>C34 未通过</option><option>修复</option><option>改善</option><option>退步</option><option>持平</option><option>无载</option><option>重质量</option><option>触发切换</option></select>
+<input id="query" type="search" placeholder="编号 #275、种子或指纹" aria-label="检索记录"><b id="count"></b>
+</div>
+<div class="wrap"><table id="details"></table></div>
+<p class="minor">开发回归编号为合并索引。带 * 的 C34 记录已独立核验分支恒等，链接指向所复用的原始轨迹。回放区同时保留历史组号。正向差值表示误差上升。</p>
+<a href="fresh-metrics.csv">324 条新输入</a>　<a href="development-metrics.csv">1,716 条回归</a>　<a href="regressions.csv">全部退步</a>　<a href="all-failures.csv">实跑失败记录</a>　<a href="all-runs.csv">逐次实跑</a>
+</section>
+<section id="audit">
+<h2>06　独立复算与限制</h2>
+<p id="checks"></p><p id="gates"></p>
+<p class="minor">另有 10 个抽样点的目标函数损失线性上界大于 10⁻⁷。保留首步二次项重算后，上界最大为 3.33×10⁻⁹。该诊断衡量优化代价，与验收使用的求解残差分开报告。</p>
+<p>开发回归包含 198 条重跑和 1,518 条恒等复核。验收时 C29 实跑 324 条，C34 实跑 110 条，另 214 条逐条核对输入、原始数据、指标和分支恒等性。复现回放不增加样本数。部分工况共享噪声，结果不能解释成总体通过概率、连续域稳定性证明或实物性能。</p>
+<div class="flex"><a href="../../docs/PREVIEW_REPAIR_07_PROTOCOL.md">预登记协议</a><a href="frozen/selection.json">冻结记录</a><a href="frozen/validation-receipt.json">验收回执</a><a href="audit-totals.json">复算统计</a><a href="fresh-reuse.json">验收复用证明</a><a href="regression-reuse.json">回归复用证明</a><a href="long/results.json">长时恢复</a></div>
+</section>
+</main>
+<footer><div class="inner"><p>ControlStressLab　·　离线研究回放　·　2026-12-29　·　桌面默认控制器保持不变</p><nav><a href="replay-275/report.html">#275 冻结配置复现</a><a href="replay-268/report.html">#268 冻结配置复现</a><a href="../preview-repair-06/report.html">第六组归档</a><a href="#">返回顶部</a></nav></div></footer>
+<script>const DATA=/*DATA*/;
+/*SCRIPT*/</script>
+</html>
