@@ -1,0 +1,97 @@
+{
+  "stage": "frozen_validation",
+  "selection_sha256": "8a0cccb67f038d597120341f24f70379da6e5c4c2dbaa8f2d8687c4268b5365f",
+  "baseline_parameters": {
+    "kp": 6,
+    "ki": 3,
+    "kd": 3,
+    "anti_windup": true,
+    "derivative_filter_s": 0.03
+  },
+  "improved_parameters": {
+    "kp": 0.2721894217282084,
+    "ki": 1.9981066825691076,
+    "kd": 1.4891319218808592,
+    "anti_windup": true,
+    "derivative_filter_s": 0.025999205633368265
+  },
+  "groups": {
+    "boundary": {
+      "baseline": {
+        "runs": 32,
+        "not_met": 32,
+        "unsuccessful": 32,
+        "run_failed": 0,
+        "violations": {
+          "error_max": 22,
+          "saturation_max": 8,
+          "variation_max": 32
+        },
+        "mean": {
+          "normalized_rmse": 0.5286504359132735,
+          "saturation_fraction": 0.16233695652173913,
+          "input_variation_rate": 5.316348546299502
+        }
+      },
+      "improved": {
+        "runs": 32,
+        "not_met": 32,
+        "unsuccessful": 32,
+        "run_failed": 0,
+        "violations": {
+          "error_max": 32,
+          "saturation_max": 0,
+          "variation_max": 32
+        },
+        "mean": {
+          "normalized_rmse": 0.46313724512500054,
+          "saturation_fraction": 0.0,
+          "input_variation_rate": 3.190303164395039
+        }
+      },
+      "repaired": 0,
+      "regressed": 0
+    },
+    "fresh_domain": {
+      "baseline": {
+        "runs": 128,
+        "not_met": 128,
+        "unsuccessful": 128,
+        "run_failed": 0,
+        "violations": {
+          "error_max": 36,
+          "saturation_max": 17,
+          "variation_max": 128
+        },
+        "mean": {
+          "normalized_rmse": 0.2867056917478983,
+          "saturation_fraction": 0.04618206521739131,
+          "input_variation_rate": 5.492838680717986
+        }
+      },
+      "improved": {
+        "runs": 128,
+        "not_met": 128,
+        "unsuccessful": 128,
+        "run_failed": 0,
+        "violations": {
+          "error_max": 128,
+          "saturation_max": 0,
+          "variation_max": 128
+        },
+        "mean": {
+          "normalized_rmse": 0.382337594457638,
+          "saturation_fraction": 0.0,
+          "input_variation_rate": 3.003339173153633
+        }
+      },
+      "repaired": 0,
+      "regressed": 0
+    }
+  },
+  "budget": {
+    "actual_runs": 320,
+    "reserved_runs": 320
+  },
+  "scope": "paired finite synthetic checks; no_population_risk_or_novelty_claim; no_reselection"
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "five-percent-target-1.0",
+  "date": "2026-11-03",
+  "user_confirmed": true,
+  "target": "each tested case normalized RMSE <= 0.05",
+  "evaluation_window_s": [
+    0.5,
+    12.0
+  ],
+  "reference_scale": 0.5,
+  "mass_range_kg": [
+    0.5,
+    1.8
+  ],
+  "maximum_measurement_delay_s": 0.1,
+  "input_limit_N": 5.0,
+  "reference_preview_allowed": true,
+  "advance_motion_allowed": true,
+  "disturbance_preview_allowed": false,
+  "true_state_or_mass_access_allowed": false,
+  "existing_noise_and_disturbance_range_retained": true,
+  "status": "passed_declared_finite_validation",
+  "legacy_task_maximum_delay_s": 0.3,
+  "legacy_threshold": 0.25,
+  "legacy_results_preserved": true,
+  "previous_confirmed_maximum_delay_s": 0.2,
+  "previous_target_file": "FIVE_PERCENT_TARGET_020_HISTORY.json",
+  "protocol": "PREVIEW_TENTH_SECOND_PROTOCOL.md",
+  "approval": "User explicitly confirmed 5N and maximum 0.10s with strict validation on 2026-11-03",
+  "validation_receipt": "outputs/preview-tenth-second-2026-11-03/frozen-r4/validation-receipt.json"
+}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ControlStressLab · 闭环日志实验室</title><style>%%CSS%%</style></head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#56dac1"/><path d="M5 24H12L15 10L20 31L24 16L27 24H35" stroke="#11313d" stroke-width="2.8" fill="none" stroke-linejoin="round"/></svg>
+  <span>ControlStressLab<small>闭环日志实验室</small></span></div>
+  <nav><button data-tab="replay" class="active">换控制器</button><button data-tab="budget">复验预算</button><button data-tab="repeat">重复噪声</button><button data-tab="method">方法与边界</button></nav>
+  <div class="tag"><i></i>离线运行</div>
+</div></header>
+<main class="wrap">
+<section id="replay">
+  <div class="headline"><div><h1>同一条日志，换个控制器会怎样？</h1>
+    <p>从到达测量和实控力重演另一条闭环轨迹，观察反馈如何改变下一拍。</p></div>
+    <div class="actions"><button id="sample">下载示例日志</button><button id="open" class="primary">导入 CSV</button>
+    <input id="file" type="file" accept=".csv,text/csv" hidden>
+    <dialog id="importBox"><h2>导入本地日志</h2>
+      <p>选择日志的实际测量延迟，文件内容只会在本页计算。</p>
+      <label>固定延迟<select id="importDelay"></select></label>
+      <p class="small">需有 600 拍。源日志需要时间、参考、到达测量与实控力。可直接使用项目的 trace.csv。</p>
+      <div class="actions"><button id="cancelImport">取消</button><button class="primary" id="pickFile">选择文件</button></div>
+    </dialog>
+    </div></div>
+  <div id="warning" class="warning" role="alert" hidden></div>
+  <div class="workspace">
+    <aside class="card settings">
+      <div class="topline"><h2>实验设置</h2><button id="reset" class="link">重置</button></div>
+      <div class="formgrid">
+        <label>输入来源<select id="dataset"><option value="fresh">冻结后新工况</option><option value="compatibility">工况一致性实验</option><option value="development">第九组 C34 存档</option></select></label>
+        <label id="caseLabel">工况编号<span class="row"><button id="prev" aria-label="上一条">‹</button><select id="case" aria-label="工况编号"></select><button id="next" aria-label="下一条">›</button></span></label>
+        <label id="routeLabel"><span id="routeCaption">源控制器 → 候选控制器</span><select id="route"></select></label>
+        <label id="toLabel" hidden>候选控制器<select id="to"></select></label>
+        <label>已知固定延迟<select id="delay"></select></label>
+      </div>
+      <div class="small" id="sourceNote"></div>
+      <div id="uploadPair" hidden><button class="tint" id="openPair">导入候选复验 CSV</button>
+      <input id="pairFile" type="file" accept=".csv,text/csv" hidden>
+      <p class="small">请确认负载、参考、对象与时钟一致。实际噪声不同也会进入复验差值。</p></div>
+      <div class="line"></div>
+      <h3>快速对照</h3>
+      <div class="quick">
+        <button data-example="forward"><span>反馈放大</span><span>新 #221</span></button>
+        <button data-example="reverse"><span>反向替换</span><span>新 #221</span></button>
+        <button data-example="miss"><span>排序漏检</span><span>新 #146</span></button>
+        <button data-example="weak"><span>弱负载存档</span><span>旧 #402</span></button>
+        <button data-example="conflict"><span>负载变化</span><span>核查 #003</span></button>
+        <button data-example="missedShift"><span>微小变化漏检</span><span>核查 #001</span></button>
+        <button data-example="falseAlarm"><span>同负载误报</span><span>核查 #203</span></button>
+      </div>
+      <div class="line"></div>
+      <div class="small"><b>本地文件要求</b><p>零初态，前 1.2 秒无负载。20 ms 采样，固定延迟。可加一条复验日志核对预测。</p><button class="link" id="spec">查看格式和限制 ↗</button></div>
+    </aside>
+    <div class="right">
+      <div class="metrics">
+        <div><span>估计质量</span><strong id="mass"></strong><small id="range"></small></div>
+        <div><span>闭环敏感度</span><strong id="sensitivity"></strong><small id="rank"></small></div>
+        <div><span>测量预测误差</span><strong id="rms"></strong><small>1.20–12.00 s · RMS</small></div>
+        <div><span>实控力预测误差</span><strong id="act"></strong><small id="clip"></small></div>
+      </div>
+      <article class="card scope">
+        <div class="topline"><h2 id="routeTitle">重演曲线</h2><button id="truthToggle" class="tint">隐藏复验</button></div>
+        <div id="methods" class="switches">
+          <button data-mode="tape">旧测量直放</button><button data-mode="oneway">单向修正</button><button data-mode="nominal">固定质量</button><button data-mode="fit" class="active">估计质量</button><button data-mode="custom">手调质量</button>
+        </div>
+        <label id="manualRow" class="manual" hidden>质量 <input type="range" id="manual" min="500" max="1800" value="1150" step="1"><output id="manualValue"></output></label>
+        <div id="methodInfo" class="small"></div>
+        <div class="legends"><label><input type="checkbox" id="showSource" checked><span class="source">源日志</span></label><span class="pred">候选预测</span><span class="truth" id="truthKey">候选复验</span><label id="bandLabel"><input type="checkbox" id="band" checked>质量探针范围</label>
+          <select id="view" aria-label="图表内容"><option value="trajectory">测量与实控力</option><option value="error">预测误差</option><option value="split">误差分解</option></select></div>
+        <svg id="plot" aria-label="闭环响应对比" role="img"></svg>
+        <input id="seek" type="range" min="0" max="599" value="330" step="1" aria-label="逐拍回放">
+        <div class="cursorbar"><button id="minus" aria-label="上一拍">−</button><strong id="clock"></strong><button id="plus" aria-label="下一拍">+</button><span id="reading"></span></div>
+      </article>
+      <article class="card note" id="compatNote" hidden>
+        <div class="topline"><h2>两条日志的工况一致吗？</h2><button class="link" id="compatMethod">查看判据和误报 ↗</button></div>
+        <p><b id="compatStatus"></b>　<span id="compatDetails"></span></p>
+        <div class="small" id="compatLabel"></div>
+      </article>
+      <article class="card note"><div class="topline"><h2>怎样读这条轨迹</h2><button id="download" class="link">导出逐拍结果 ↓</button></div><p id="explain"></p><div id="breakdown"></div></article>
+    </div>
+  </div>
+</section>
+<section id="budget" hidden>
+  <div class="headline"><div><h1>有限预算，先复验哪些预测？</h1><p>只根据预测侧的信息排队，再用已经完成的独立仿真衡量漏检风险。</p></div></div>
+  <div class="card budgetform">
+    <label>替换方向<select id="broute"></select></label>
+    <label>复验比例<span class="row"><input id="quota" type="range" min="5" max="50" step="5" value="20"><strong id="quotaValue">20%</strong></span></label>
+    <div><span id="cost"></span><small>每条路线单独计算</small></div>
+  </div>
+  <div class="twocol">
+    <article class="card"><h2>未复验部分的平均误差</h2><p class="small">单位为 mm，越小越好。随机抽取按期望计算。</p><div id="bars"></div></article>
+    <article class="card"><h2>找到了多少最差预测？</h2><p class="small">每个方向取误差最大的 24 条，按闭环敏感度排序复验。</p><div id="coverage"></div><p id="missText"></p></article>
+  </div>
+  <article class="card listcard">
+    <div class="topline"><h2>复验队列</h2><select id="queueFilter" aria-label="列表筛选"><option value="top">优先复验</option><option value="miss">漏掉的高误差</option><option value="all">全部工况</option></select></div>
+    <p class="small" id="queueNote"></p>
+    <div class="scroll"><table><thead><tr><th>顺位</th><th>工况</th><th>替换方向</th><th>敏感度 mm</th><th>实际误差 mm</th><th>复验状态</th><th>曲线</th></tr></thead><tbody id="queue"></tbody></table></div>
+    <div class="actions paging"><span id="page"></span><button id="qprev">上一页</button><button id="qnext">下一页</button></div>
+  </article>
+</section>
+<section id="repeat" hidden>
+  <div class="headline"><div><h1>换一次噪声，预测还准吗？</h1>
+    <p>保留同一条预测，候选控制器用六份新噪声独立重跑。任选两次估计重复波动，其余四次作对照。</p></div>
+    <button id="presetPair" class="tint">恢复预登记组合</button></div>
+  <div class="card budgetform repeatform">
+    <label>比较的量<select id="measure"><option value="0">到达测量 · mm²</option><option value="1">实控力 · N²</option></select></label>
+    <label>第一条复验<select id="firstRun"></select></label>
+    <label>第二条复验<select id="secondRun"></select></label>
+    <div><b id="pairMode" class="good"></b><small id="remainingRuns"></small></div>
+  </div>
+  <p class="small" id="repeatCount">汇总 240 个工况 × 6 个替换方向，每条按 540 拍计算均方。</p>
+  <div class="metrics">
+    <div><span>两次原始均方的平均</span><strong id="raw"></strong><small>包含新噪声引起的波动</small></div>
+    <div><span>估计的重复波动</span><strong id="noise"></strong><small>两条复验差的均方 ÷ 2</small></div>
+    <div><span>校正后的均值</span><strong id="corrected"></strong><small id="negCount"></small></div>
+    <div><span>其余四次的参照</span><strong id="referenceMean"></strong><small>六种两两配对结果的平均</small></div>
+  </div>
+  <article class="card listcard">
+    <h2>分方向核对</h2><p class="small" id="repeatNote"></p>
+    <div class="scroll"><table id="routeScores"><thead><tr><th>替换方向</th><th>原始均方</th><th>重复波动</th><th>校正均值</th><th>四次参照</th><th>负值条数</th><th>更接近参照</th></tr></thead><tbody id="repRows"></tbody></table></div>
+  </article>
+  <div class="twocol">
+    <article class="card"><div class="topline"><h2>逐条检查</h2><button id="smallest" class="link">查看最小校正值 ↘</button></div>
+      <div class="row repPick"><select id="singleRoute" aria-label="复验方向"></select><select id="singleIndex" aria-label="复验工况"></select></div>
+      <div id="singleBars"></div><p id="singleExplain" class="small"></p>
+    </article>
+    <article class="card note"><h2>为什么会有负值？</h2>
+      <p>两次预测偏差逐拍相乘，再取平均，就得到原始均方减去重复波动。偏差方向相反时，乘积可以为负。单条估计有抽样波动，保留符号，不能直接开方。</p>
+      <p>当复验噪声相互独立且分布相同时，校正量在期望上衡量固定预测和平均复验轨迹的距离平方。源日志里的噪声仍在预测中。四次参照也会波动。</p>
+      <p>这里比较换噪声的均方。首页比较同一噪声下的均方根。它们回答不同问题，不能直接比较数字大小。</p>
+    </article>
+  </div>
+</section>
+<section id="method" hidden>
+  <div class="headline"><div><h1>一条日志能回答什么？</h1><p>本演示只研究换控制器后的测量和实控力预测。它不能给出未做过的实物试验结果。</p></div></div>
+  <article class="card text">
+    <h2>01　输入边界</h2>
+    <p>对象为零初态的质量弹簧阻尼系统，质量 0.5–1.8 kg，刚度 4 N/m，阻尼 0.6 N·s/m。20 ms 采样，控制力 ±5 N。固定位置测量延迟为 0 至 5 拍，噪声标准差为 5 mm。前 1.2 秒无负载。起步阶段必须有足够的输入激励。</p>
+    <p>导入 UTF-8 逗号分隔的数字 CSV，列名如下。单位依次为秒、米、米、牛顿。600 行从 0 到 11.98 s。可另有一个 12 s 无动作终点。测量列填当拍实际收到的测量，启动时尚未收到的拍填零。最后一列填执行器限幅后的实控力。多余数值列忽略。</p>
+    <code>time_s,reference,measurement,applied_input</code>
+    <p>导入的源日志默认只给出预测及敏感度。可再导入当前候选控制器的复验日志，参考、时间、延迟和实控列须满足相同要求。请自行确认物理条件和噪声是否相同，外部条件变化会一并计入误差与模型项。页面不上传文件，也不连接执行器。</p>
+    <h2>02　反馈重演</h2>
+    <p>用前 60 拍有效测量与无载模型对照估计质量，然后从零时刻离线重演。每一拍都把候选与源控制器的实控力差送入差分模型，再把对应延迟的位移差加到源测量上。候选控制器只能响应重演得到的测量和参考。实控力截断后再送回其内部状态。</p>
+    <p>换控制器时，假定负载、噪声、参考、初始状态和采样链保持一致。执行器死区、未记录的动作、变延迟、非线性对象或随控制改变的负载都可能破坏这一假定。单条日志不足以自动排除这些风险。</p>
+    <h2>03　敏感度与诊断</h2>
+    <p>按 1 g 网格拟合质量。取残差平方和距最优值不超过 9 倍噪声方差的两端，各向外留一格并限制在物理范围内。两次重新闭环运行，取相对中心预测的较大测量 RMS 差为敏感度。图上阴影只是两个探针与中心的取值范围，没有统计覆盖保证。</p>
+    <p>复验后，将目标实控力代回差分模型得到模型项，再加入预测动作与复验动作之差造成的反馈项，两项逐拍相加还原预测误差。它们的 RMS 通常不能直接相加。这个分解使用了复验信息，不能提前用来挑选工况。</p>
+    <h2>04　验证范围</h2>
+    <p>冻结方法后生成 240 条新输入，四种控制器独立运行 960 次，比较六种替换方向共 1,440 对。同一输入的六个方向共享噪声。排名对每条路线分别计算，10%、20%、40% 为预登记预算，其余比例供探索。理想排序读到了答案，只作为比较上限。</p>
+    <p>预测补偿 PID 使用项目参数 PID_aw，双自由度 PID 为 TwoDOF_PID。C34 仅提供历史源日志。重演精度不表示控制性能好坏，更不构成稳定性证明。5% 跟踪指标留作历史研究参考。</p>
+    <h2 id="compatHelp">05　两次复验的工况一致性</h2>
+    <p>两条日志应当有相同的对象、负载、初态、采样和固定延迟。用两条实控力的差计算位置变化，再与实际测量的差对照。对 0.5 至 1.8 kg 的每一个质量区段，检查是否有同一个质量可能解释 78 个时间块的均值。保留插值误差余量。所有区段都无解才提示矛盾。</p>
+    <p>高斯噪声标准差为 5 mm，假设两次噪声完全相同或各自逐拍独立且互相独立。若每条日志单独符合这些条件，在同对象同负载的模型下，单个预先指定的正常配对触发误报的概率上界约为 0.494%。有色噪声、模型变化、时间错位等都可能造成误报。</p>
+    <p>第三组冻结后生成 240 个新工况，预测补偿 PID 为源，PI 复验。负载不变时误报 1 条。改变 0.02 N 时发现 204 条、漏检 36 条。改变 0.10 N 或 0.50 N 时各发现 240 条。页面提供 8 个示例，每个可切换四种复验。发现矛盾不能定位故障，未排除也不能证明一致。</p>
+    <button id="backLab" class="primary">回到实验台</button>
+  </article>
+</section>
+<footer>ControlStressLab　/　日志重演研究 01　·　合成仿真　·　<span id="edition"></span></footer>
+</main>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>%%LOGIC%%</script>
+<script>%%UI%%</script></body></html>

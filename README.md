@@ -1,13 +1,116 @@
 # ControlStressLab
 
 [![tests](https://github.com/yuz237177-cyber/ControlStressLab/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yuz237177-cyber/ControlStressLab/actions/workflows/tests.yml)
-[![version](https://img.shields.io/badge/version-1.0.0-green)](https://github.com/yuz237177-cyber/ControlStressLab/releases/tag/v1.0.0)
+[![version](https://img.shields.io/badge/source-1.1.2-green)](docs/PID_PAPERS_RESULTS.md)
 
 **面向单输入单输出系统的控制器压力测试、参数整定与性能分析桌面工具。**
+
+## 当前研究 · 闭环日志实验室
+
+**换控制器以后，原来的日志还能用来做什么？** 导入时间、参考、到达测量和实控力四列数据，选择已知延迟，即可离线预测另一种控制器的响应。有复验日志时，还能检查两次实验的工况是否可能相同、分解模型与反馈造成的偏差。
+
+**[下载闭环日志实验室和示例数据（ZIP，3.3 MB）](https://github.com/yuz237177-cyber/ControlStressLab/raw/refs/heads/main/reports/ControlStressLab-demo.zip)**
+
+解压后用浏览器打开 `log-replay.html`，无需安装 Python。先点“反馈放大”和“反向替换”，再试“同负载误报”。已下载源码的 Windows 用户可直接双击 [Start-Log-Replay.cmd](Start-Log-Replay.cmd)。[单文件演示](examples/log-replay.html)
+
+| 新增研究问题 | 有限仿真结果 |
+|---|---|
+| 两份日志可能来自相同工况吗？ | 不读真实质量和负载。负载不变时误报 1/240，变化 0.02 N 时检出 204/240，变化 0.10、0.50 N 时各检出 240/240。 |
+| 能预测换控制器后的测量吗？ | 同噪声 240 条新输入、六方向共 1,440 对。预测误差中位数 0.242 mm，最大 89.613 mm。 |
+| 只能复验两成时先看哪些？ | 闭环敏感度排序找到最差一成中的 106/144 对，仍漏掉 38 对。 |
+| 换噪声时怎样验证预测？ | 每个目标复验六次。六个方向的组均值校正后都更接近另外四次的参照，单条仍有波动。 |
+
+[实验、反例和推导](docs/LOG_REPLAY_RESULTS.md) · [复现说明](innovation/README.md) · [路线图](docs/ROADMAP.md)
+
+[公开演示包](reports/README.md)包含示例日志、五幅图和九份结果表。研究文档中指向 `outputs/` 的链接需要本机完整实验归档。
+
+![用两份实控力日志诊断反馈如何改变预测误差](docs/design/log-replay-01-feedback.png)
+
+## 历史控制器研究
+
+以下是 v1.1 的抗扰与稳定性研究记录，沿用[当时的验收标准](docs/V1_1_ACCURACY_STABILITY_GOALS.md)。当前优先扩展实验方法，暂不追求逐工况 5%。日志重演精度与跟踪精度分别报告。桌面默认控制器保持原样。最近的控制器实验见[第十组筛查](docs/PREVIEW_RESPONSE_10_RESULTS.md)。
+
+**二阶抗扰研究进展（2026-12-14）**　C22 通过 1,132/1,132 条开发回归，冻结后在 292 条全新输入中通过 290 条，仍有两条 NRMSE 超过 5%。同输入对照 C20 通过 288 条。C22 平均误差从 2.9232% 降到 2.9005%，最坏误差从 5.3840% 升至 5.5613%。12 条 120 秒恢复均通过。研究候选保留用于复盘，桌面默认控制器保持原样。[实验、图表与两条反例](docs/PREVIEW_REPAIR_RESULTS.md) · [冻结前协议](docs/PREVIEW_REPAIR_05_PROTOCOL.md)
+
+**此前 R4 的有限仿真结果**　在最大 0.10 秒的固定测量延迟、5 N 限幅和原 0.5–12 秒窗口下，R4 通过当时的 172/172 个新工况，最坏 NRMSE 为 4.992039%，最大动作变化率为 1.587777/s。12 条 120 秒恢复均通过，最后 10 秒最大偏差约 4.00 mm。控制器使用参考预见和已到达的测量。后续补测发现了新的反例。[目标与信息约束](docs/FIVE_PERCENT_TARGET.json) · [第四批冻结验收协议](docs/PREVIEW_TENTH_FRESH_R4_PROTOCOL.md)
+
+前三批冻结验收分别通过170/172、168/172和171/172，失败轨迹均已保存。第四批方案保留多种脉冲时长假设，减少持续负载被过早判定结束的情况。内部参考偏置为4 mm，计算误差时使用外部参考。[阶段结果、图表和复核](docs/PREVIEW_TENTH_SECOND_CHECKPOINT.md)
+
+双击 `Start-Preview-010-Research.cmd` 可在本机回放 R4 研究工况并导出轨迹与图片。[R4 验收报告与复现说明](docs/PREVIEW_TENTH_SECOND_RESULTS.md)
+
+**补充噪声压力测试通过93/96。** 0.10秒延迟处有3条晚期负向扰动超过5%，最坏NRMSE为5.279773%。三条都满足动作门槛。[补测协议、反例和原始轨迹](docs/PREVIEW_R4_MARGIN_RESULTS.md)
+
+**历史0.20秒研究检查点**：六阶段及能力诊断共386次执行、385条完整轨迹经独立复算；0.20s／5N最小候选最坏误差约6.537%，4/8开发边界同时通过。当时0.10s／5N的8/8只是开发诊断，后续新域的严格检查另行记录，不能替代或改写旧域结论。[旧域结果、图片与限制](docs/FIVE_PERCENT_RESEARCH_RESULTS.md)
+
+**当前推荐：固定名义模型协调（2026-11-03）**。90项候选、5208次研究仿真及独立审计后，冻结方案只将名义质量0.5→0.65kg。同一批全新输入的误差越限43→37，修复6项、无新增超标；有限80点最慢衰减提高约27%，最坏初值恢复21.30→14.62s、大脉冲35.40→21.02s。20条输入的误差数值上升，平均动作与饱和有所增加，全部保留。[参数、取舍与原始依据](docs/NOMINAL_FEEDBACK_RESULTS.md)
+
+双击`Start-SecondOrder-Nominal.cmd`运行当前源码研究预设，需要Python及桌面依赖；原联合入口和便携程序继续保留。新输入中的43→37不能与上轮不同种子的49→46直接相减。
+
+![固定名义模型协调的新输入验收](docs/design/nominal-feedback-fresh-overview.png)
+
+**滤波延迟预测研究补充**：新增可选研究分支，272项测试通过；48组新参数均在1.8kg、0.3s测量延迟处未通过完整内部稳定性筛选，未替换当前联合方案。独立诊断也未支持直接使用当前观测速度替代位置微分。保存6组PNG/SVG及失败矩阵；基线归档重名问题已修复并重跑400条唯一轨迹，原异常批次保留，总执行800次。本轮没有新增误差改善或新种子验证。[结果、修复记录与证据](docs/FILTERED_PREDICTOR_RESULTS.md)
+
+**联合设计补充（2026-11-02）**：两轮6396次研究仿真后，最终参考D权重0.5→1通过独立复算与全新输入验收。同一批新工况中域内误差越限31/128→28/128、边界18/32不变，总计49→46；平均误差下降，修复4项、新增1项退步。有限网格衰减及最坏长时恢复保持原水平，动作和短时饱和占比略升。保存10组PNG/SVG、首轮否定结果和全部轨迹。[完整结果与限制](docs/PID_OBSERVER_JOINT_RESULTS.md)
+
+双击`Start-SecondOrder-Joint.cmd`可打开上一阶段的联合研究预设，需要Python与桌面依赖。它使用当前源码；原配置、旧入口和旧便携包保留。
+
+![联合设计新输入验收](docs/design/pid-observer-joint-fresh-overview.png)
 
 从定义对象、声明要求，到多工况搜索、冻结主选和新工况验证，保留每项结论对应的配置、模型、原始轨迹与图表。项目按动力学类型组织，不绑定电机或轨道交通。
 
 > 全部示例与公开实验来自合成仿真，尚未进行硬件验证。有限工况下满足要求、正裕度或可复现，均不构成真实设备适用性或鲁棒稳定性证明。
+
+## 二阶误差改善补充：延迟预测与扰动观测PID
+
+使用已有稳定性skill，按DOB-PID、LADRC、超前滞后PID顺序比较，保留三个初步未通过的结果；另立协议联合整定外层PID与观测器。冻结候选在同一批160个新输入上：域内误差越限53/128→35/128、边界25/32→18/32，动作变化率下降，饱和/动作越限均为0。修复27个输入、另有2个退步，仍有53项误差未达标。
+
+7656次新增研究仿真经独立复算，267项回归测试及源码GUI真实后台任务检查通过；保存13组PNG/SVG。控制器仅使用延迟测量、已知固定延迟、名义模型和历史实际输入，有限网格通过不构成全域或硬件稳定性证明。[方法、参数、否定结果与限制](docs/COMPENSATION_RESULTS.md)
+
+本机双击`Start-SecondOrder-Observer.cmd`打开**源码研究预设**，需要Python与桌面依赖。本轮尚未打包新的独立桌面版，未新增GitHub Release。旧PID与旧便携版继续保留。
+
+![延迟预测与扰动观测结果](docs/design/compensation-final-overview.png)
+
+**剩余误差定位补充（2026-11-02）**：在当前预测观测PID上新增800次配对诊断，确认脉冲抗扰、固定测量延迟与模型失配是优先方向。移除脉冲后域内35项越限降到0，但这是改变测试任务的诊断，不是新控制器收益；当前参数保留。保存12组PNG/SVG、全部轨迹及独立复算。[定位结果与后续设计](docs/OBSERVER_RESIDUAL_RESULTS.md)
+
+**固定外层PID的首轮补偿整定**：32组观测参数、720次开发；11组Schur有限模型合格，3组含基线达到当前衰减要求，两个新方案均未通过误差门槛。保留原参数、6组PNG/SVG和全部否定结果。[多目标取舍与结果](docs/PULSE_COMPENSATION_RESULTS.md)
+
+## v1.1.2：文献驱动的双自由度PID改进
+
+先核对7篇PID相关文献并更新[稳定性skill](skills/control-stability-research/SKILL.md)，再实现参考微分加权、可选回算抗饱和与完整闭环噪声筛选。胜出方案保留积分，采用双自由度参考整形和原条件积分。
+
+与第三轮常用方案在同一批新输入上比较：域内越限57/128→55/128，边界仍25/32；大脉冲最坏恢复58.12→36.86s，初值最坏恢复39.12→29.80s；有限网格最慢模态衰减约2.85倍。仍有误差越限，部分逐工况恢复退步，参考阶跃会短时限幅，完整保留这些取舍。
+
+双击`Start-SecondOrder-PID.cmd`，或从本机v1.1.2便携包双击“启动文献PID改进任务.cmd”。两轮3852次仿真，新增17组PNG/SVG及12组阶段原图。[论文依据、参数和完整验收](docs/PID_PAPERS_RESULTS.md)
+
+![文献PID改进](docs/design/pid-papers-final-overview.png)
+
+## v1.1.1：二阶任务减少越限
+
+**稳定性专项补充（2026-11-01）**：加入模态衰减门槛和120 s恢复检查，新增5392次闭环仿真。PD＋名义前馈研究候选的有限网格最慢衰减约9.17倍，脉冲最坏恢复58.12→18.10 s；新域内误差超标62→65，未通过替换验收，保留常用参数。全部否定结果和图片保留。[专项结果与适用限制](docs/SECOND_ORDER_STABILITY_RESULTS.md)
+
+加入反例辅助整定、有限内部极点筛选和显式名义参考前馈。保持原测试范围及要求，在冻结后的同一批新输入上：域内未满足数量从128/128降至56/128，边界从32/32降至25/32；饱和与动作变化率越限均为0。平均误差降低，但域内误差越限数量增加，剩余问题完整保留。
+
+双击`Start-SecondOrder-Refined.cmd`打开改进任务，或在v1.1.1主动测试页导入`configs/active-second-order-improved.json`。三轮共4848次闭环评价，245项测试通过；旧协议、数据和便携包保留。[参数、全部结果及限制](docs/SECOND_ORDER_REFINEMENT_RESULTS.md)
+
+![二阶最终有限工况检查](docs/design/second-order-r3-validation-requirements-before-after.png)
+
+## v1.1：主动寻找控制器的薄弱工况
+
+新增“主动抗扰测试”桌面页：固定PID参数，联合搜索对象变化、测量延迟、扰动幅值、开始时刻和持续时间。根据已观察的约束余量选择下一工况，尝试多约束预算分配、重复失败区域抑制及定期全域探索。
+
+- 在相同预算和共同初始输入下，对比随机、最远点空间覆盖、候选策略及3种消融；保存每次选择依据。
+- 查看失败类型发现曲线、约束覆盖、工况分布和原始轨迹，独立复现选中工况，自动保存PNG/SVG和完整项目记录。
+- 已运行三类对象、1404次闭环开发评价。二阶任务观察到描述性类型覆盖收益；一阶和四阶任务未体现该指标收益。**属于待研究的候选机制，未证明新颖性或总体优势。**
+
+![v1.1二阶任务发现曲线](docs/design/v1.1-second-order-discovery.png)
+
+[使用指南](docs/V1_1_GUIDE.md) · [预声明协议与相关工作](docs/V1_1_RESEARCH_PROTOCOL.md) · [完整开发结果及局限](docs/V1_1_PILOT_RESULTS.md)
+
+![v1.1实际主动测试工作台](docs/design/v1.1-active-workbench.png)
+
+v1.1本机238项测试、1404条独立PID/动力学核对、13个同包后台任务及125%/150%/200%缩放检查通过。[本轮验收与交付](docs/V1_1_VERIFICATION.md)
+
+源码版本为1.1.2；本机便携包由`Start-ControlStressLab.cmd`优先启动。下方公开下载仍指向已发布的v1.0.0，新版发布链接以实际Release为准。
 
 ## 下载与运行
 
@@ -81,6 +184,7 @@ python run_gui.py
 ```sh
 python -m controlstresslab.experiment --config configs/experiment-transfer-function.json --output outputs/my-experiment --plots
 python -m controlstresslab.frequency --output outputs/my-frequency --plots
+python -m controlstresslab.active --config configs/active-second-order.json --output outputs/my-active --plots
 python -m controlstresslab.tuning --config configs/tuning-transfer-function.json --output outputs/my-search --plots
 python -m unittest discover -s tests -v
 ```

@@ -1,5 +1,19 @@
 # 已保存的实验成果
 
+## 闭环日志实验室
+
+[下载演示包](ControlStressLab-demo.zip) · [研究总结](../docs/LOG_REPLAY_RESULTS.md) · [判据推导](../docs/LOG_REPLAY_COMPATIBILITY_03_PROTOCOL.md)
+
+解压后打开 `log-replay.html`。导入 `logs/replay-221/source.csv`，选 100 ms 延迟和 PI，再导入同目录的 `target.csv`，可核对 89.613 mm 的预测均方根误差。另一个示例 `logs/check-003` 采用零延迟，比较同负载和改变幅值的复验。
+
+- `tables/replay-*.csv` 包含首轮新输入的逐条预测误差、反馈分解、复验预算、分组和退步记录。
+- `tables/noise-*.csv` 包含换噪声后逐条及分方向的校正对照。
+- `tables/check-*.csv` 包含 960 对日志的一致性判定和分组计数。
+- `figures/` 包含五张结果图。表内的研究机相对路径及文档中的 `outputs/` 链接用于定位本机归档。公开包只包含上述示例和结果，不能用于重建全部仿真。
+
+演示包 SHA-256 为 `408530150307a971869d33d097c713162b930a09743056e40fe3290277aa3590`。
+
+
 ## v0.3：预算化整定与冻结测试
 
 - [完整报告](benchmark-v0.3.0-2026-10-24/report.html)

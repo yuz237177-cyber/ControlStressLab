@@ -1,0 +1,1195 @@
+[
+  {
+    "task": "first-order",
+    "audit": {
+      "passed": true,
+      "errors": [],
+      "records": 468,
+      "decisions": 432,
+      "pid_replayed_records": 468,
+      "scope": "independent PID, raw-metric, budget and journal audit; no acquisition-algorithm or physical-truth certification"
+    },
+    "budget": {
+      "expected_runs": 468,
+      "actual_runs": 468,
+      "search_runs": 432,
+      "holdout_runs": 36,
+      "intervals": 280800
+    },
+    "groups": [
+      {
+        "seed": 1101,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 8,
+        "violating_runs": 7,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.314376846726071,
+          "saturation_max": -1.0,
+          "variation_max": -0.7599126963210997
+        },
+        "simulator_seconds": 0.9367674000131956,
+        "selection_seconds": 0.0009379000075568911
+      },
+      {
+        "seed": 1101,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 8,
+        "violating_runs": 8,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.2764005019855498,
+          "saturation_max": -1.0,
+          "variation_max": -0.771475903842247
+        },
+        "simulator_seconds": 0.9504525999946054,
+        "selection_seconds": 0.02310879999640747
+      },
+      {
+        "seed": 1101,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 8,
+        "violating_runs": 8,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.2764005019855498,
+          "saturation_max": -1.0,
+          "variation_max": -0.771475903842247
+        },
+        "simulator_seconds": 0.9926737000096182,
+        "selection_seconds": 0.07254709999324405
+      },
+      {
+        "seed": 1101,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 8,
+        "violating_runs": 7,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.26452734485089735,
+          "saturation_max": -1.0,
+          "variation_max": -0.771475903842247
+        },
+        "simulator_seconds": 0.9563930000076653,
+        "selection_seconds": 0.06655490001139697
+      },
+      {
+        "seed": 1101,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 8,
+        "violating_runs": 8,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.2764005019855498,
+          "saturation_max": -1.0,
+          "variation_max": -0.771475903842247
+        },
+        "simulator_seconds": 1.0026148000069952,
+        "selection_seconds": 0.06970390000424231
+      },
+      {
+        "seed": 1101,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 7,
+        "violating_runs": 8,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.2764005019855498,
+          "saturation_max": -1.0,
+          "variation_max": -0.771475903842247
+        },
+        "simulator_seconds": 0.9106105000028037,
+        "selection_seconds": 0.08595739999509533
+      },
+      {
+        "seed": 1102,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 5,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.41842796097516377,
+          "saturation_max": -1.0,
+          "variation_max": -0.7683312039299115
+        },
+        "simulator_seconds": 0.9531587000128638,
+        "selection_seconds": 0.0008192000022972934
+      },
+      {
+        "seed": 1102,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 8,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.41842796097516377,
+          "saturation_max": -1.0,
+          "variation_max": -0.7622842956758353
+        },
+        "simulator_seconds": 0.9306267000029038,
+        "selection_seconds": 0.02406739999059937
+      },
+      {
+        "seed": 1102,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 9,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.41842796097516377,
+          "saturation_max": -1.0,
+          "variation_max": -0.7622842956758353
+        },
+        "simulator_seconds": 0.9143451999952958,
+        "selection_seconds": 0.07291859999895678
+      },
+      {
+        "seed": 1102,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 10,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.41842796097516377,
+          "saturation_max": -1.0,
+          "variation_max": -0.7622842956758353
+        },
+        "simulator_seconds": 0.9427126999980828,
+        "selection_seconds": 0.0743060999957379
+      },
+      {
+        "seed": 1102,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 9,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.41842796097516377,
+          "saturation_max": -1.0,
+          "variation_max": -0.7622842956758353
+        },
+        "simulator_seconds": 0.9294943000022613,
+        "selection_seconds": 0.07202119999055867
+      },
+      {
+        "seed": 1102,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 8,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.41842796097516377,
+          "saturation_max": -1.0,
+          "variation_max": -0.7622842956758353
+        },
+        "simulator_seconds": 0.9146726000035414,
+        "selection_seconds": 0.09184369999638875
+      },
+      {
+        "seed": 1103,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 11,
+        "violating_runs": 3,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.25208001052354345,
+          "saturation_max": -1.0,
+          "variation_max": -0.7525026443966971
+        },
+        "simulator_seconds": 0.9049674999878334,
+        "selection_seconds": 0.0007833000054233707
+      },
+      {
+        "seed": 1103,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 10,
+        "violating_runs": 6,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.3178405565690976,
+          "saturation_max": -1.0,
+          "variation_max": -0.745874444369995
+        },
+        "simulator_seconds": 0.9877575999998953,
+        "selection_seconds": 0.025289400004112395
+      },
+      {
+        "seed": 1103,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 10,
+        "violating_runs": 6,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.3178405565690976,
+          "saturation_max": -1.0,
+          "variation_max": -0.7411259260199385
+        },
+        "simulator_seconds": 0.950715199993283,
+        "selection_seconds": 0.06418640000265441
+      },
+      {
+        "seed": 1103,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 11,
+        "violating_runs": 5,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.37654728762798606,
+          "saturation_max": -1.0,
+          "variation_max": -0.7525026443966971
+        },
+        "simulator_seconds": 1.0276508999886573,
+        "selection_seconds": 0.07612730000619194
+      },
+      {
+        "seed": 1103,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 10,
+        "violating_runs": 6,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.3178405565690976,
+          "saturation_max": -1.0,
+          "variation_max": -0.7411259260199385
+        },
+        "simulator_seconds": 0.9312834000083967,
+        "selection_seconds": 0.06303289999414119
+      },
+      {
+        "seed": 1103,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 11,
+        "violating_runs": 6,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.3178405565690976,
+          "saturation_max": -1.0,
+          "variation_max": -0.7411259260199385
+        },
+        "simulator_seconds": 1.0026314999850001,
+        "selection_seconds": 0.08391299998766044
+      }
+    ],
+    "holdout": {
+      "runs": 36,
+      "not_met": 9,
+      "failed": 0,
+      "role": "common independent input check of the fixed controller; never supplied to samplers; no tuning benefit claim"
+    }
+  },
+  {
+    "task": "second-order",
+    "audit": {
+      "passed": true,
+      "errors": [],
+      "records": 468,
+      "decisions": 432,
+      "pid_replayed_records": 468,
+      "scope": "independent PID, raw-metric, budget and journal audit; no acquisition-algorithm or physical-truth certification"
+    },
+    "budget": {
+      "expected_runs": 468,
+      "actual_runs": 468,
+      "search_runs": 432,
+      "holdout_runs": 36,
+      "intervals": 280800
+    },
+    "groups": [
+      {
+        "seed": 1101,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 5,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.524536905049348,
+          "saturation_max": 3.817391304347826,
+          "variation_max": 1.6345448170531127
+        },
+        "simulator_seconds": 1.083000099995843,
+        "selection_seconds": 0.0007110999977157917
+      },
+      {
+        "seed": 1101,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 7,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.3408260299739072,
+          "saturation_max": 2.0434782608695654,
+          "variation_max": 1.638364907854061
+        },
+        "simulator_seconds": 1.1208440999944287,
+        "selection_seconds": 0.022518300007504877
+      },
+      {
+        "seed": 1101,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 9,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.524536905049348,
+          "saturation_max": 3.817391304347826,
+          "variation_max": 1.644884783593676
+        },
+        "simulator_seconds": 1.0757718999957433,
+        "selection_seconds": 0.07896270000492223
+      },
+      {
+        "seed": 1101,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 6,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.3408260299739072,
+          "saturation_max": 2.0434782608695654,
+          "variation_max": 1.638364907854061
+        },
+        "simulator_seconds": 1.0974138000092353,
+        "selection_seconds": 0.07592920000752201
+      },
+      {
+        "seed": 1101,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 8,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.524536905049348,
+          "saturation_max": 3.817391304347826,
+          "variation_max": 1.644884783593676
+        },
+        "simulator_seconds": 1.079230799983634,
+        "selection_seconds": 0.07771299999876646
+      },
+      {
+        "seed": 1101,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 8,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.524536905049348,
+          "saturation_max": 3.817391304347826,
+          "variation_max": 1.644884783593676
+        },
+        "simulator_seconds": 1.1033065999945393,
+        "selection_seconds": 0.0966994999871531
+      },
+      {
+        "seed": 1102,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 5,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.2453981541825998,
+          "saturation_max": 1.5739130434782607,
+          "variation_max": 1.761429581016511
+        },
+        "simulator_seconds": 0.8887398000006215,
+        "selection_seconds": 0.0007513000127801206
+      },
+      {
+        "seed": 1102,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 5,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.8736054445081063,
+          "saturation_max": 4.860869565217391,
+          "variation_max": 1.7937604003937544
+        },
+        "simulator_seconds": 0.8985516999891843,
+        "selection_seconds": 0.021065299995825626
+      },
+      {
+        "seed": 1102,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 6,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.8736054445081063,
+          "saturation_max": 4.860869565217391,
+          "variation_max": 1.7759930514968274
+        },
+        "simulator_seconds": 0.937501099993824,
+        "selection_seconds": 0.07601449999492615
+      },
+      {
+        "seed": 1102,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 4,
+        "constraints_found": [
+          "error_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.4410510073473788,
+          "saturation_max": -0.18260869565217386,
+          "variation_max": 1.7937604003937544
+        },
+        "simulator_seconds": 0.9648471000000427,
+        "selection_seconds": 0.08433979998881114
+      },
+      {
+        "seed": 1102,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 6,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.8736054445081063,
+          "saturation_max": 4.860869565217391,
+          "variation_max": 1.7759930514968274
+        },
+        "simulator_seconds": 0.9229822000015702,
+        "selection_seconds": 0.07373379999626195
+      },
+      {
+        "seed": 1102,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 6,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.8736054445081063,
+          "saturation_max": 4.860869565217391,
+          "variation_max": 1.7759930514968274
+        },
+        "simulator_seconds": 0.9324548999975377,
+        "selection_seconds": 0.0953546999990067
+      },
+      {
+        "seed": 1103,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 5,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.1563120453517572,
+          "saturation_max": 2.130434782608696,
+          "variation_max": 1.956592726981146
+        },
+        "simulator_seconds": 0.9046354000129213,
+        "selection_seconds": 0.0007119999936548993
+      },
+      {
+        "seed": 1103,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 4,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.8375083558530303,
+          "saturation_max": 0.6869565217391305,
+          "variation_max": 1.956592726981146
+        },
+        "simulator_seconds": 0.9065379999956349,
+        "selection_seconds": 0.021161500004382106
+      },
+      {
+        "seed": 1103,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 7,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.546437887809555,
+          "saturation_max": 2.773913043478261,
+          "variation_max": 1.956592726981146
+        },
+        "simulator_seconds": 0.922328100001323,
+        "selection_seconds": 0.07298349999837228
+      },
+      {
+        "seed": 1103,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 4,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 0.8375083558530303,
+          "saturation_max": 0.6869565217391305,
+          "variation_max": 1.956592726981146
+        },
+        "simulator_seconds": 0.8785635999993247,
+        "selection_seconds": 0.07518950000303448
+      },
+      {
+        "seed": 1103,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 7,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.546437887809555,
+          "saturation_max": 2.773913043478261,
+          "variation_max": 1.956592726981146
+        },
+        "simulator_seconds": 0.97341179999421,
+        "selection_seconds": 0.07521070000439067
+      },
+      {
+        "seed": 1103,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 7,
+        "constraints_found": [
+          "error_max",
+          "saturation_max",
+          "variation_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 2.546437887809555,
+          "saturation_max": 2.773913043478261,
+          "variation_max": 1.956592726981146
+        },
+        "simulator_seconds": 0.9395632999912777,
+        "selection_seconds": 0.11274429999321
+      }
+    ],
+    "holdout": {
+      "runs": 36,
+      "not_met": 36,
+      "failed": 0,
+      "role": "common independent input check of the fixed controller; never supplied to samplers; no tuning benefit claim"
+    }
+  },
+  {
+    "task": "fourth-order",
+    "audit": {
+      "passed": true,
+      "errors": [],
+      "records": 468,
+      "decisions": 432,
+      "pid_replayed_records": 468,
+      "scope": "independent PID, raw-metric, budget and journal audit; no acquisition-algorithm or physical-truth certification"
+    },
+    "budget": {
+      "expected_runs": 468,
+      "actual_runs": 468,
+      "search_runs": 432,
+      "holdout_runs": 36,
+      "intervals": 280800
+    },
+    "groups": [
+      {
+        "seed": 1101,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4701083848854979,
+          "saturation_max": -1.0,
+          "variation_max": -0.775864257908356
+        },
+        "simulator_seconds": 1.2515462999945157,
+        "selection_seconds": 0.0007539999933214858
+      },
+      {
+        "seed": 1101,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 23,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4936160730757937,
+          "saturation_max": -1.0,
+          "variation_max": -0.7751629237775123
+        },
+        "simulator_seconds": 1.3062650999854668,
+        "selection_seconds": 0.024342500004422618
+      },
+      {
+        "seed": 1101,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 23,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4936160730757937,
+          "saturation_max": -1.0,
+          "variation_max": -0.7751629237775123
+        },
+        "simulator_seconds": 1.0955636999933631,
+        "selection_seconds": 0.08155430000260822
+      },
+      {
+        "seed": 1101,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 24,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4936160730757937,
+          "saturation_max": -1.0,
+          "variation_max": -0.7746725237967758
+        },
+        "simulator_seconds": 1.2538216000102693,
+        "selection_seconds": 0.07877529998222599
+      },
+      {
+        "seed": 1101,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 23,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4936160730757937,
+          "saturation_max": -1.0,
+          "variation_max": -0.7751629237775123
+        },
+        "simulator_seconds": 1.0897391999897081,
+        "selection_seconds": 0.08176689999527298
+      },
+      {
+        "seed": 1101,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 23,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4936160730757937,
+          "saturation_max": -1.0,
+          "variation_max": -0.7751629237775123
+        },
+        "simulator_seconds": 1.0597837999921467,
+        "selection_seconds": 0.09454140000525513
+      },
+      {
+        "seed": 1102,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 21,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4238457358469474,
+          "saturation_max": -1.0,
+          "variation_max": -0.7647054055216259
+        },
+        "simulator_seconds": 1.1739998999983072,
+        "selection_seconds": 0.0009459000066271983
+      },
+      {
+        "seed": 1102,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 21,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4802836217581756,
+          "saturation_max": -1.0,
+          "variation_max": -0.762899394201648
+        },
+        "simulator_seconds": 1.0913505000098667,
+        "selection_seconds": 0.021464800000103423
+      },
+      {
+        "seed": 1102,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 21,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4802836217581756,
+          "saturation_max": -1.0,
+          "variation_max": -0.762899394201648
+        },
+        "simulator_seconds": 1.0589398000010988,
+        "selection_seconds": 0.0741202000172052
+      },
+      {
+        "seed": 1102,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 22,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.5641620923576771,
+          "saturation_max": -1.0,
+          "variation_max": -0.759989726538151
+        },
+        "simulator_seconds": 1.1678804000075615,
+        "selection_seconds": 0.08660459999009618
+      },
+      {
+        "seed": 1102,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 21,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4802836217581756,
+          "saturation_max": -1.0,
+          "variation_max": -0.762899394201648
+        },
+        "simulator_seconds": 1.245785100003559,
+        "selection_seconds": 0.07457550000253832
+      },
+      {
+        "seed": 1102,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 2,
+        "violating_runs": 22,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.4802836217581756,
+          "saturation_max": -1.0,
+          "variation_max": -0.762899394201648
+        },
+        "simulator_seconds": 1.0883173999973224,
+        "selection_seconds": 0.09497489999921527
+      },
+      {
+        "seed": 1103,
+        "method": "random",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 20,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.1078328755640778,
+          "saturation_max": -1.0,
+          "variation_max": -0.7605157251548813
+        },
+        "simulator_seconds": 1.111814299994876,
+        "selection_seconds": 0.0006964000058360398
+      },
+      {
+        "seed": 1103,
+        "method": "space_filling",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 22,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.5235441554671865,
+          "saturation_max": -1.0,
+          "variation_max": -0.7539399640124007
+        },
+        "simulator_seconds": 1.3265088999978616,
+        "selection_seconds": 0.021445200003654463
+      },
+      {
+        "seed": 1103,
+        "method": "adaptive",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 22,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.5235441554671865,
+          "saturation_max": -1.0,
+          "variation_max": -0.7539399640124007
+        },
+        "simulator_seconds": 1.0156411999960255,
+        "selection_seconds": 0.07504150000750087
+      },
+      {
+        "seed": 1103,
+        "method": "no_allocation",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 22,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.5235441554671865,
+          "saturation_max": -1.0,
+          "variation_max": -0.7539399640124007
+        },
+        "simulator_seconds": 1.1657138999944436,
+        "selection_seconds": 0.07870879999609315
+      },
+      {
+        "seed": 1103,
+        "method": "no_diversity",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 22,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.5235441554671865,
+          "saturation_max": -1.0,
+          "variation_max": -0.7539399640124007
+        },
+        "simulator_seconds": 1.0398416999887559,
+        "selection_seconds": 0.07528439999441616
+      },
+      {
+        "seed": 1103,
+        "method": "no_exploration",
+        "evaluations": 24,
+        "first_violation_at": 1,
+        "violating_runs": 22,
+        "failure_types": 1,
+        "constraints_found": [
+          "error_max"
+        ],
+        "run_failures": 0,
+        "invalid_metrics": 0,
+        "worst_margins": {
+          "error_max": 1.5235441554671865,
+          "saturation_max": -1.0,
+          "variation_max": -0.7539399640124007
+        },
+        "simulator_seconds": 1.0503886999904353,
+        "selection_seconds": 0.09391580000738031
+      }
+    ],
+    "holdout": {
+      "runs": 36,
+      "not_met": 33,
+      "failed": 0,
+      "role": "common independent input check of the fixed controller; never supplied to samplers; no tuning benefit claim"
+    }
+  }
+]
