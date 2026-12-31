@@ -1,0 +1,208 @@
+{
+  "frozen_sha256": "86cf3e2d13f29cd3bbaa51c41e162f1c298bb045e2c7fe663a157216c9640918",
+  "predictions_sha256": "8f5a6db2769c5d6419d33ac9847372edb1f6bde663bada1b299660bcab392121",
+  "observed_sha256": "04fd4b72c3ae7f389ec7a1f756bd1c7a0208fd4279c44c704e804b5dd58c0cda",
+  "audit_sha256": "ef12d79490621bf98ff22a135c107fca506b843178113d35ee202d7d4e3df2b3",
+  "audit": {
+    "passed": true,
+    "python": "3.9.13",
+    "max_abs": {
+      "position": 2.8949065367100957e-14,
+      "measurement": 0.0,
+      "requested": 1.3367085216486885e-13,
+      "applied": 0.0,
+      "first_score": 2.1975754549430349e-10,
+      "first_mass": 0.0,
+      "first_c": 6.087907955532046e-11,
+      "first_d": 7.075945385182081e-11,
+      "pooled_score": 3.782871793589493e-10,
+      "pooled_mass": 0.0,
+      "pooled_c": 8.772699233716708e-11,
+      "pooled_d": 1.0187223287161373e-10,
+      "short_before_mm": 3.552713678800501e-15,
+      "short_after_mm": 7.105427357601002e-15,
+      "short_rho": 2.220446049250313e-16,
+      "short_se_mm": 6.661338147750939e-16,
+      "short_constant": 1.2434497875801753e-14,
+      "short_ramp": 1.5987211554602254e-14,
+      "short_score": 1.5987211554602254e-14,
+      "short_estimate_mm": 7.105427357601002e-15,
+      "zero6_mid_mm": 3.552713678800501e-15,
+      "long_before_mm": 5.329070518200751e-15,
+      "long_after_mm": 1.0658141036401503e-14,
+      "long_rho": 2.220446049250313e-16,
+      "long_se_mm": 4.440892098500626e-16,
+      "long_constant": 3.552713678800501e-14,
+      "long_ramp": 4.973799150320701e-14,
+      "long_score": 4.973799150320701e-14,
+      "long_estimate_mm": 1.0658141036401503e-14,
+      "zero24_mid_mm": 5.329070518200751e-15,
+      "guard24_mid_mm": 5.329070518200751e-15
+    },
+    "runs": 4800,
+    "zero_files": 1920,
+    "dynamic_samples": 2880000,
+    "zero_readings": 2304000,
+    "prior": 18910,
+    "observed": 23710,
+    "overlap": 0,
+    "pairs": 1920,
+    "fixture": 480,
+    "outcomes": {
+      "fixed": 124,
+      "worse": 11,
+      "difference": 113,
+      "interval_pp": [
+        39.58333333333333,
+        54.166666666666664
+      ],
+      "false_alarms": {
+        "white": 2,
+        "ar80": 2
+      },
+      "errors": 207,
+      "supported": true
+    }
+  },
+  "csv_sha256": {
+    "pairs.csv": "cdb8fe03a5cdd277e78f78dd7a9086238db66e4cfc88aa0c0872057b34533910",
+    "groups.csv": "61e39898edca8389bb730ac1235f45d8f19a804c1e5678c2855d1ad1a052e78f",
+    "errors.csv": "20c25a5a1df6057b9f4894d5f31000ff7d14af097a76efc61487077d57a14348",
+    "fixture.csv": "6ab8b6bf8b378e15cf9e9885dcb9c2f90aec3396dcceb31826050f63938c4be2",
+    "offsets.csv": "cbb0d493b7935af84ee8024f99e229d65c6b2e615b268bdb633b636d77522080"
+  },
+  "page_sha256": "5f275ec22ec688f50c68c0ff426838bb77f721c518318f063e6cba037b82ffe2",
+  "examples": [
+    {
+      "index": 214,
+      "noise": "ar80",
+      "name": "真实零偏",
+      "note": "目标测量恒加 2 mm。重复动态实验将它判为漂移。前后零点读数和动态记录都支持恒定零偏。",
+      "keys": [
+        "signals/1592.csv",
+        "signals/0963.csv",
+        "static/0963.csv",
+        "signals/2218.csv",
+        "signals/3882.csv"
+      ],
+      "lag": 5,
+      "stress": 0
+    },
+    {
+      "index": 214,
+      "noise": "ar80",
+      "name": "零位放错",
+      "note": "传感器正常，夹具偏离 2 mm。静止记录与上一例逐点相同。动态记录不支持这次静止报警。",
+      "keys": [
+        "signals/1592.csv",
+        "signals/0105.csv",
+        "static/0963.csv",
+        "signals/2218.csv",
+        "signals/3272.csv"
+      ],
+      "lag": 5,
+      "stress": 1
+    },
+    {
+      "index": 214,
+      "noise": "ar80",
+      "name": "线性漂移",
+      "note": "动态测量从无偏逐渐漂移至 4 mm。它的平均偏差与恒定 2 mm 相同，前后零点读数不同。",
+      "keys": [
+        "signals/1592.csv",
+        "signals/1702.csv",
+        "static/1702.csv",
+        "signals/2218.csv",
+        "signals/1257.csv"
+      ],
+      "lag": 5,
+      "stress": 0
+    },
+    {
+      "index": 214,
+      "noise": "ar80",
+      "name": "负载变化",
+      "note": "负载幅值改变 0.02 N，传感器未变。静止测量没有提供负载信息，重复动态实验才检出变化。",
+      "keys": [
+        "signals/1592.csv",
+        "signals/0592.csv",
+        "static/0592.csv",
+        "signals/2218.csv",
+        "signals/4409.csv"
+      ],
+      "lag": 5,
+      "stress": 0
+    },
+    {
+      "index": 214,
+      "noise": "ar80",
+      "name": "正常对照",
+      "note": "传感器与夹具都没有偏移。与零位放错的示例共用同一对动态日志。",
+      "keys": [
+        "signals/1592.csv",
+        "signals/0105.csv",
+        "static/0105.csv",
+        "signals/2218.csv",
+        "signals/3272.csv"
+      ],
+      "lag": 5,
+      "stress": 0
+    },
+    {
+      "index": 3,
+      "noise": "ar80",
+      "name": "复核漏检",
+      "note": "目标测量恒减 2 mm。静止方法正确检出，动态证据未越过复核门槛，因此复核方法漏检。",
+      "keys": [
+        "signals/2048.csv",
+        "signals/1045.csv",
+        "static/1045.csv",
+        "signals/4163.csv",
+        "signals/0784.csv"
+      ],
+      "lag": 0,
+      "stress": 0
+    },
+    {
+      "index": 6,
+      "noise": "white",
+      "name": "复核误报",
+      "note": "传感器正常，夹具偏离 2 mm。动态证据碰巧同向且足够强，两种静止方法均误报。",
+      "keys": [
+        "signals/0342.csv",
+        "signals/1477.csv",
+        "static/0643.csv",
+        "signals/2450.csv",
+        "signals/2662.csv"
+      ],
+      "lag": 0,
+      "stress": 1
+    },
+    {
+      "index": 213,
+      "noise": "ar80",
+      "name": "漂移误判",
+      "note": "目标从零逐渐漂移至 −4 mm。静止分数偏向恒定零偏，动态复核也未能正确归因。",
+      "keys": [
+        "signals/4689.csv",
+        "signals/4696.csv",
+        "static/4696.csv",
+        "signals/2325.csv",
+        "signals/1007.csv"
+      ],
+      "lag": 5,
+      "stress": 0
+    }
+  ],
+  "browser": {
+    "passed": true,
+    "tasks": 2400,
+    "max_abs": 2.670685894656799e-10,
+    "files": {
+      "pairs.csv": "cdb8fe03a5cdd277e78f78dd7a9086238db66e4cfc88aa0c0872057b34533910",
+      "fixture.csv": "6ab8b6bf8b378e15cf9e9885dcb9c2f90aec3396dcceb31826050f63938c4be2"
+    },
+    "weak": "52fbe90de31b62d55c0b10755e2f28ca9af6ed15a1d40c5897a0c95dfc64e917",
+    "zero": "74d448bb06f88b533dcad04745125f15bfad9db07de8e5a34595de9c4c96e90c"
+  }
+}

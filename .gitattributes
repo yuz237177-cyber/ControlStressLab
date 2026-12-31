@@ -5,3 +5,5 @@ reports/** -text
 examples/log-diagnosis.html -text
 examples/log-weak.html -text
 diagnosis/weak_browser.js -text
+examples/log-zero.html -text
+diagnosis/zero_browser.js -text

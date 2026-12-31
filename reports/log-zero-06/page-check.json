@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "page_sha256": "5f275ec22ec688f50c68c0ff426838bb77f721c518318f063e6cba037b82ffe2",
+  "offline": true,
+  "widths": [
+    1440,
+    1024,
+    768,
+    390,
+    360
+  ],
+  "examples": [
+    [
+      "0963",
+      "0963",
+      "bias",
+      "bias"
+    ],
+    [
+      "0105",
+      "0963",
+      "bias",
+      "normal"
+    ],
+    [
+      "1702",
+      "1702",
+      "drift",
+      "drift"
+    ],
+    [
+      "0592",
+      "0592",
+      "normal",
+      "normal"
+    ],
+    [
+      "0105",
+      "0105",
+      "normal",
+      "normal"
+    ],
+    [
+      "1045",
+      "1045",
+      "bias",
+      "normal"
+    ],
+    [
+      "1477",
+      "0643",
+      "bias",
+      "bias"
+    ],
+    [
+      "4696",
+      "4696",
+      "bias",
+      "normal"
+    ]
+  ],
+  "network": [],
+  "errors": [],
+  "downloads": 3,
+  "local_roundtrip": true,
+  "invalid_rejected": true,
+  "shared_reference": true
+}

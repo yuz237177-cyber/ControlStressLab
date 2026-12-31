@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>零点与漂移实验台 · ControlStressLab</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#132f42;--muted:#556f80;--teal:#00796b;--line:#d9e4e7;--blue:#27669e;--gold:#a04a1c}
+body{background:#f1f5f6;color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white}header>div,main{width:min(1150px,94%);margin:auto}header>div{padding:13px 0;letter-spacing:.04em;font-size:13px}
+main{padding:20px 0 28px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,33px);line-height:1.35;margin:4px 0 5px}h2{font-size:18px}p,small{color:var(--muted)}small{font-size:13px}
+.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-size:16px;font-weight:bold}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:19px 22px;margin-top:15px}
+button,input,select{font:inherit;font-size:14px;color:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bfced4;background:white;cursor:pointer;max-width:100%}
+button{font-weight:600}button:hover,select:hover{border-color:var(--teal);background:#eff8f6}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #db9343;outline-offset:2px}
+button[aria-pressed=true],.action{background:var(--teal);color:white;border-color:var(--teal)}.action:hover{background:#005e53}
+[hidden]{display:none!important}.segments{display:flex;gap:6px;flex-wrap:wrap}.choose{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.choose button{font-weight:500}
+#meta{font-size:13px;color:var(--muted)}#note{margin-top:12px;padding:10px 13px;border-radius:7px;background:#edf6f4;color:#17564e}
+#note.warning{background:#fff2e5;color:#8a421a}.download{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:11px}
+.download button{padding:0;border:0;font-size:13px;color:var(--teal);text-decoration:underline}
+.layout{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(330px,1fr);gap:15px}.layout .panel{min-width:0}
+#chart{width:100%;height:205px;display:block;margin:10px 0 5px}
+.metric{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 0 4px;border-top:1px solid var(--line)}
+.metric strong{font-size:clamp(18px,2vw,24px);display:block;line-height:1.45}.pre{color:var(--blue)}.post{color:var(--teal)}
+#verdict{font-size:24px;font-weight:bold;color:var(--teal)}
+#diagnosis{background:#f1f7f7;padding:12px 15px;margin-top:12px;border-radius:8px}
+#diagnosis p{font-size:13px;margin-top:3px}
+#scores{font-size:14px;margin-top:10px}.item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.hint{font-size:13px;margin-top:10px}table{width:100%;border-collapse:collapse;text-align:right;margin:12px 0;font-size:14px}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--muted);font-weight:500}th:first-child,td:first-child{text-align:left}tr.mark{background:#eef7f5;color:var(--teal);font-weight:bold}
+#upload{margin-top:14px}#files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 100px;gap:12px;margin:10px 0}
+label{font-size:14px;font-weight:600;min-width:0}input,select{display:block;width:100%;margin-top:4px;padding:6px;font-weight:400}
+#error{color:#9e371a;font-weight:600;margin-top:6px}summary{cursor:pointer;font-weight:600}details p,footer{font-size:13px;margin-top:8px;overflow-wrap:anywhere}footer{color:var(--muted)}
+@media(max-width:850px){.layout{display:block}.panel{padding:16px}#files{grid-template-columns:1fr 1fr}#chart{height:185px}}
+@media(max-width:560px){header>div{font-size:11px}.brand{font-size:14px}.brand svg{width:22px}main{padding:13px 0}.panel{padding:13px}.choose{display:grid;grid-template-columns:1fr 1fr;gap:6px}.choose button{padding:7px 1px;font-size:13px}.row{gap:6px}h2{font-size:16px}body{font-size:14px}#files{grid-template-columns:1fr}th,td{font-size:11px;padding:7px 2px}.metric{gap:4px}small{font-size:12px}.metric strong{font-size:18px}button{font-size:13px;padding:7px 10px}#chart{height:175px}}
+</style></head>
+<body>
+<header><div class="row"><div class="brand"><svg viewBox="0 0 34 22" width="33" height="22" aria-hidden="true"><path d="M0 12H7L11 3L16 20L21 7L25 12H34" stroke="#73e2bd" stroke-width="2.6" fill="none" stroke-linejoin="round"/></svg> ControlStressLab</div><span>零点与漂移实验台　/　06</span></div></header>
+<main>
+<h1>偏了 2 mm，问题出在哪里？</h1>
+<p>切换“真实零偏”和“零位放错”。两例用的是同一份静止读数，动态日志能提供另一条线索。</p>
+<section class="panel">
+<div class="row"><div class="segments"><button id="demo" aria-pressed="true">仿真示例</button><button id="custom" aria-pressed="false">导入 CSV</button></div><span id="meta"></span></div>
+<div id="samples"><div class="choose" id="choices"></div><div id="note"></div><div class="download" id="links"></div></div>
+<div id="upload" hidden>
+<p>动态日志需要时间、参考、到达测量与实控力。零点 CSV 的两列读数来自目标传感器在实验前、后各 12 秒的独立采集。可下载示例查看格式。</p>
+<div id="files"><label>源动态日志<input id="a" type="file" accept=".csv"></label><label>目标动态日志<input id="b" type="file" accept=".csv"></label><label>静止零点读数<input id="z" type="file" accept=".csv"></label><label>延迟（拍）<select id="lag"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+<div class="row"><button class="action" id="run">在本机计算</button><small>文件留在本地，数据更换后请重新计算。</small></div>
+<div id="error" hidden role="alert"></div></div></section>
+<div id="output" class="layout">
+<section class="panel">
+<div class="row"><h2>目标传感器的静止读数</h2><div class="segments"><button id="short" aria-pressed="false">各 3 秒</button><button id="long" aria-pressed="true">各 12 秒</button></div></div>
+<canvas id="chart" role="img" aria-label="实验前后两段静止读数，横轴为每段内的秒，纵轴为毫米，粗线为分段平均"></canvas>
+<div class="metric"><div><small class="pre">实验前均值</small><strong class="pre" id="p"></strong></div><div><small class="post">实验后均值</small><strong class="post" id="q"></strong></div><div><small>两段之差</small><strong id="delta"></strong></div></div>
+<p class="hint" id="plotHint"></p>
+</section>
+<section class="panel"><div class="row"><h2>诊断对照</h2><small id="time"></small></div>
+<div id="diagnosis" aria-live="polite"><small>假设能准确回到零位</small><div id="verdict"></div><p id="inference"></p></div>
+<div id="scores">
+<div class="item"><span>恒定零偏分数</span><b id="biasScore"></b></div>
+<div class="item"><span>线性漂移分数</span><b id="driftScore"></b></div>
+<div class="item"><span>加动态方向复核</span><b id="guard"></b></div>
+<div class="item" id="againRow"><span>改用 24 秒动态复测</span><b id="again"></b></div>
+</div>
+<p class="hint" id="guardNote"></p>
+</section>
+</div>
+<section class="panel"><div class="row"><h2>新输入验证 · 每类 240 个任务</h2><div class="segments"><button id="ar80" aria-pressed="true">相关噪声</button><button id="white" aria-pressed="false">白噪声</button></div></div>
+<table><thead><tr><th>额外采样</th><th>零偏<br>判对</th><th>漂移<br>判对</th><th>负载差<br>判对</th><th>正常<br>误报</th><th>零位错<br>误报</th></tr></thead><tbody id="stats"></tbody></table>
+<p class="hint">前三列越高越好，后两列越低越好。零位错是单独的压力测试。动态复测不读取静止文件，因此它的两列误报相同。</p>
+</section>
+<details class="panel"><summary>文件格式、判定原理和使用边界</summary>
+<p>三份 UTF-8 CSV 都需要 600 行数据，从 0 秒开始，每 20 ms 一拍。动态表头为 <code>time_s,reference,measurement,applied_input</code>，0.50 秒阶跃至 0.5 m，实控力在 ±5 N 内。静止表头为 <code>time_s,before_m,after_m</code>，位置单位为米，时间为段内时刻。</p>
+<p>两种静止模型分别拟合“前后均值相同”和“开始时无偏，结束时有偏”。较大分数严格超过 3.30 时才采信，否则保留首次动态判断。24 秒复核还要求相应动态证据同号且绝对值大于 1.645。静止记录无法单独证明变化过程为线性。</p>
+<p>仅验证了零初态二阶对象、已知 0–5 拍固定延迟、0.5–1.8 kg、4 N/m、0.6 N·s/m、5 mm 标准差、单项变化和可复现的试验条件。静止前后需要独立的已知零位。额外时长只计净采样，未计定位和等待。未报警不能排除故障。</p></details>
+<footer>仅用于合成仿真及离线研究。此页不向设备写入修正，也不改变控制器。</footer>
+</main><script>
+%%WEAK%%
+</script><script>
+%%ZERO%%
+</script><script>
+"use strict";
+const {demo,logs,upper,stats}=%%DATA%%;
+const el=id=>document.getElementById(id);
+const text=(id,t)=>el(id).textContent=t;
+const press=(id,b)=>el(id).setAttribute("aria-pressed",String(b));
+const label={normal:"未报警",bias:"恒定零偏",drift:"线性漂移",load:"负载变化",delay:"时延变化",friction:"额外摩擦"};
+const units=x=>x.toFixed(2)+" mm";
+let n=600, current=null, version=0;
+
+function plot(){
+  if(!current||el("output").hidden)return;
+  const dom=el("chart"),w=dom.clientWidth,h=dom.clientHeight,scale=Math.min(2,window.devicePixelRatio||1);
+  dom.width=w*scale;dom.height=h*scale;
+  const ctx=dom.getContext("2d");ctx.scale(scale,scale);
+  const left=33,right=w-20,bottom=h-24,top=18;
+  const series=[current.z.pre.slice(0,n),current.z.post.slice(0,n)];
+  const bound=Math.max(10,Math.ceil(Math.max(...series.flat().map(Math.abs))*100)*10);
+  const x=k=>left+(right-left)*k/n, y=v=>top+(bottom-top)*(.5-.5*v/bound);
+  ctx.font="11px system-ui";ctx.fillStyle="#536a78";ctx.textAlign="right";
+  ctx.fillText("mm",left-6,10);
+  for(let val=-bound;val<=bound;val+=bound/2){
+    ctx.strokeStyle=val?"#deeaed":"#9aadb7";ctx.beginPath();ctx.moveTo(left,y(val));ctx.lineTo(right,y(val));ctx.stroke();
+    ctx.fillText(String(val),left-6,y(val)+4);
+  }
+  ctx.textAlign="center";
+  for(let t=0;t<=n;t+=n/(n===150?3:4)){
+    ctx.fillText(String(t/50)+(t===n?" s":""),x(t),bottom+16);
+  }
+  for(const avg of [false,true]){
+    series.forEach((values,idx)=>{
+      ctx.globalAlpha=avg?1:.22;ctx.strokeStyle=idx?"#00796b":"#27669e";ctx.lineWidth=avg?2.1:1;
+      const group=avg?25:1;ctx.beginPath();
+      for(let i=0;i<n;i+=group){
+        const v=values.slice(i,i+group).reduce((a,b)=>a+b,0)/group*1000;
+        ctx.lineTo(x(i+(group-1)/2),y(v));
+      }
+      ctx.stroke();
+    });
+  }
+}
+function render(){
+  if(!current)return;
+  const r=Zero.analyze(current.fit,current.z,upper,n);
+  const z=r.stat;
+  el("output").hidden=false;
+  press("short",n===150);press("long",n===600);
+  text("p",units(z.before_mm));text("q",units(z.after_mm));text("delta",units(z.after_mm-z.before_mm));
+  text("time","静止采样 "+n/25+" 秒");
+  text("plotHint","淡线为原始读数，粗线每 0.5 秒取平均。相邻噪声相关系数估计为 "+z.rho.toFixed(3)+"。");
+  text("verdict",label[r.label]);
+  text("inference",r.use?"超出静止门槛 3.30，估计动态中点偏差 "+units(r.midpoint)+"。":"静止分数未超过 3.30，保留首次动态判断。");
+  text("biasScore",Math.abs(z.constant).toFixed(3));text("driftScore",Math.abs(z.ramp).toFixed(3));
+  text("guard",n===600?label[r.checked]:"仅 24 秒方案");
+  el("againRow").hidden=!current.again;
+  if(current.again)text("again",label[current.again]);
+  text("guardNote",n===150?"6 秒方案只使用每段的前 150 拍。":"动态方向分数 "+r.signed.toFixed(3)+"。"+
+       (r.use?(r.ok?"方向一致，且绝对值超过 1.645。":"证据不足，复核回到首次动态判断。"):"没有需要复核的静止报警。"));
+  plot();
+}
+function showStats(regime){
+  press("white",regime==="white");press("ar80",regime==="ar80");el("stats").replaceChildren();
+  for(const [name,caption] of [["repeat24","动态 24 秒"],["zero6","静止 6 秒"],["zero24","静止 24 秒"],["guard24","静止 24 秒加复核"]]){
+    const tr=el("stats").insertRow();
+    if(name==="zero24")tr.className="mark";
+    for(const val of [caption,...stats[regime][name]])tr.insertCell().textContent=val;
+  }
+}
+function decode(files,delay){
+  const a=Weak.parse(files[0]),b=Weak.parse(files[1]),z=Zero.parse(files[2]);
+  const fit=Weak.fit(a,b,delay);
+  let again=null;
+  if(files.length===5){
+    const fa=Weak.mean(a,Weak.parse(files[3])),fb=Weak.mean(b,Weak.parse(files[4]));
+    again=Zero.repeated(Weak.fit(fa,fb,delay,2),upper);
+  }
+  current={fit,z,again};render();
+}
+function example(i){
+  version++;n=600;
+  const d=demo[i];
+  demo.forEach((v,j)=>press("ex"+j,i===j));
+  text("meta","#"+d.index+" · "+(d.noise==="white"?"白噪声":"相关噪声")+" · "+d.lag+" 拍延迟");
+  text("note",d.note);el("note").className=d.stress||i>=5?"warning":"";
+  el("links").replaceChildren();
+  d.keys.forEach((key,k)=>{
+    const b=document.createElement("button");
+    b.textContent=["源日志","目标日志","零点读数","复测源","复测目标"][k]+" CSV";
+    b.onclick=()=>{
+      const u=URL.createObjectURL(new Blob([logs[key]],{type:"text/csv;charset=utf-8"}));
+      const link=document.createElement("a");link.href=u;link.download=key.replace("/","-");link.click();
+      setTimeout(()=>URL.revokeObjectURL(u),2000);
+    };
+    el("links").append(b);
+  });
+  decode(d.keys.map(k=>logs[k]),d.lag);showStats(d.noise);
+}
+function clear(){
+  current=null;version++;el("output").hidden=true;el("error").hidden=true;
+}
+function mode(local){
+  clear();n=600;press("demo",!local);press("custom",local);el("upload").hidden=!local;el("samples").hidden=local;
+  if(local)text("meta","只读取三份本地记录");else example(0);
+}
+el("run").onclick=async()=>{
+  clear();const generation=version;
+  try{
+    const files=await Promise.all(["a","b","z"].map(async key=>{
+      const file=el(key).files[0];
+      if(!file)throw Error("请选择两份动态和一份静止 CSV。");
+      if(file.size>1000000)throw Error("每份日志应小于 1 MB。");
+      return file.text();
+    }));
+    if(generation!==version)return;
+    decode(files,Number(el("lag").value));
+  }catch(err){
+    if(generation!==version)return;
+    clear();text("error",err.message);el("error").hidden=false;
+  }
+};
+demo.forEach((d,i)=>{
+  const b=document.createElement("button");b.id="ex"+i;b.textContent=d.name;b.onclick=()=>example(i);
+  el("choices").append(b);
+});
+for(const id of ["a","b","z","lag"])el(id).onchange=clear;
+el("custom").onclick=()=>mode(true);el("demo").onclick=()=>mode(false);
+el("short").onclick=()=>{n=150;render();};el("long").onclick=()=>{n=600;render();};
+el("ar80").onclick=()=>showStats("ar80");el("white").onclick=()=>showStats("white");
+window.addEventListener("resize",plot);example(0);
+</script></body></html>

@@ -1,5 +1,31 @@
 # 闭环日志故障诊断 · 复现说明
 
+## 第六组 · 零点与漂移实验台
+
+[研究报告](../docs/LOG_ZERO_06_RESULTS.md) · [协议](../docs/LOG_ZERO_06_PROTOCOL.md) · [离线页面](../examples/log-zero.html) · [公开表](../reports/log-zero-06/)
+
+页面无需安装依赖。导入两份动态 CSV 和一份静止 CSV，列名、单位和采样要求见页面底部。示例 #214 的目标 0963 与夹具错位压力任务 0105 共用零点文件 0963。公开表中的 a、b 是首次源和目标的编号，a2、b2 是重做动态实验的两份记录，z 是零点文件编号。保留前导零。动态文件在 signals 子目录，静止文件在 static，均以编号命名。raw 保留用于复算的完整动态真值。
+
+只核对公开证据可在仓库根目录运行 `python -m unittest discover -s tests -p test_zero_evidence.py`。全部重建请用独立源码副本，主环境 Python 3.12，安装 `python -m pip install ".[analysis,charts]"`。AUDIT_PY 指向含 NumPy 和 SciPy 的 Python 3.9。页面核对使用 Node、Playwright 和 Chrome。已附历史输入指纹，无需先运行旧实验。
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:PYTHONPATH = $null
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+python diagnosis/study_zero.py freeze
+python diagnosis/study_zero.py compute
+python diagnosis/study_zero.py score
+& $env:AUDIT_PY -B diagnosis/audit_zero.py
+node diagnosis/verify_zero_js.cjs
+python diagnosis/build_zero.py
+node diagnosis/check_zero_page.cjs
+python diagnosis/plot_zero.py
+```
+
+各步成功后再继续。归档在 `outputs/log-zero-06/`。独立复算见 check.json，浏览器模型核对见 browser-model.json，页面测试生成 page-check.json。构建时逐字节比对已有公开 CSV。若计算环境不同，请在单独副本中使用空的 `reports/log-zero-06/` 保存新输出，保留原件并比较数值与分类。制图使用 Microsoft YaHei。
+
 ## 第五组 · 微小变化复测台
 
 [结果报告](../docs/LOG_WEAK_05_RESULTS.md) · [登记协议](../docs/LOG_WEAK_05_PROTOCOL.md) · [离线页面](../examples/log-weak.html) · [公开数据](../reports/log-weak-05/)
