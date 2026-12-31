@@ -1,5 +1,10 @@
 # Changelog
 
+## 未发布 · 闭环日志故障诊断
+
+- 新增[交互诊断页](examples/log-diagnosis.html)，可查看主实验 2,160 对日志的残差和判定，按混淆矩阵筛选并导出。
+- 新增[分假设估计质量的验证](docs/LOG_DIAGNOSIS_04_RESULTS.md)。两批新输入分别纠正 1 对和 89 对时延误判，记录边界补测中仍然漏检的 16 对弱信号。附三批逐条表、实验协议、独立复算程序和[勘误](docs/LOG_DIAGNOSIS_04_CORRECTION.md)。
+
 ## 未发布 · 闭环日志实验室
 
 - 增加[离线实验室](examples/log-replay.html)和[示例数据包](reports/ControlStressLab-demo.zip)。支持从四列 CSV 重演候选控制器、分解反馈偏差、检查两份日志的工况一致性。

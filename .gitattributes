@@ -1,3 +1,5 @@
 # Archived experiments include checksums of exact original bytes (including CSV CRLF).
 # Preserve them across Windows/Linux checkouts instead of applying newline conversion.
 reports/** -text
+# The offline diagnosis page is covered by the browser validation receipt.
+examples/log-diagnosis.html -text

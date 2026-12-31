@@ -1,0 +1,126 @@
+{
+  "batches": {
+    "04": {
+      "runs": 2400,
+      "conditions": 240,
+      "pairs": 2160,
+      "previous": 8830,
+      "observed": 11230,
+      "overlap": 0,
+      "correct": {
+        "gated": 1938,
+        "profile": 2118,
+        "nominal": 753
+      },
+      "checks": {
+        "raw-check": {
+          "passed": true,
+          "python": "3.9.13",
+          "sha256": "d9a43a65ae8604dc8f49b41901f6fcbc7e627488851db15f6076692667947291"
+        },
+        "plan-check": {
+          "passed": true,
+          "python": "3.9.13",
+          "sha256": "0f65745fcd78f7ed501bda140d2b126133a235040cc691fe69d228532d129565"
+        },
+        "gate-check": {
+          "passed": true,
+          "python": "3.9.13",
+          "sha256": "1193dde5e695b0d12f331beff0e7ec7a3e1f23951c6e85290056acbb689d40a6"
+        },
+        "decision-check": {
+          "passed": true,
+          "python": "3.9.13",
+          "sha256": "422ae38ebad5b052f5ab796433308ba401aaa1b06a6da7f4d07de1e96415cc9e"
+        }
+      },
+      "freeze_sha256": "08fbd04e687d7f72f0fcf5a23b329c0b5ad89fdef516684f07ae26ffa57cf0d0"
+    },
+    "04b": {
+      "runs": 960,
+      "conditions": 120,
+      "pairs": 840,
+      "previous": 11230,
+      "observed": 12190,
+      "overlap": 0,
+      "correct": {
+        "profile": 839,
+        "refined": 840
+      },
+      "checks": {
+        "transfer-check": {
+          "passed": true,
+          "python": "3.9.13",
+          "sha256": "aef9780bcf7e374d477110bd76cc382f3c5023474a40523313b48014f0058747"
+        }
+      },
+      "freeze_sha256": "2874fe588294fa33ece85e66f18b3bfffc79121b5ca8f10a84b7ca5fd33cca0d"
+    },
+    "04c": {
+      "runs": 960,
+      "conditions": 120,
+      "pairs": 840,
+      "previous": 12190,
+      "observed": 13150,
+      "overlap": 0,
+      "correct": {
+        "profile": 735,
+        "refined": 824
+      },
+      "checks": {
+        "transfer-check": {
+          "passed": true,
+          "python": "3.9.13",
+          "sha256": "056b6e7575090985f86df43fdd4093e12fa9b4af747a3ba16cb6ad9ff2b5a318"
+        }
+      },
+      "freeze_sha256": "f8c4ee6cce035efaf34223d3014af27ba27d2751083357cb2cccbbcec38b4849"
+    }
+  },
+  "scope": "Single-change paired synthetic closed-loop logs; one source reused per condition. Not hardware tests.",
+  "offline_page": {
+    "passed": true,
+    "html_sha256": "db8b50515830851d333567918c6f326cdf745a055b2f65bff5bef322752b336b",
+    "pairs_sha256": "b2ca2594030cb77f91ff38c4f7d5be2667c63e9f792d7294df9856c7202ab702",
+    "widths": [
+      1440,
+      1024,
+      768,
+      390
+    ],
+    "pairs": 2160,
+    "groups": 27,
+    "confusion_cells": 75,
+    "exports": [
+      {
+        "method": "gated",
+        "rows": 154,
+        "name": "diagnosis-gated-all-all.csv"
+      },
+      {
+        "method": "profile",
+        "rows": 8,
+        "name": "diagnosis-profile-all-all.csv"
+      },
+      {
+        "method": "nominal",
+        "rows": 162,
+        "name": "diagnosis-nominal-all-all.csv"
+      },
+      {
+        "method": "gated",
+        "rows": 2160,
+        "name": "diagnosis-gated-all-all.csv"
+      }
+    ]
+  },
+  "csv_sha256": {
+    "04-pairs.csv": "b2ca2594030cb77f91ff38c4f7d5be2667c63e9f792d7294df9856c7202ab702",
+    "04-groups.csv": "5a7191f5d7bb50ea92eee16322fa281c9027d6e21c18de3be19975152f84336b",
+    "04-refit-exploration.csv": "f81c6aa34cac6256bc5e6bfe5d743c1ef9a57c2ed87ddcfb825baf4e5662e1a2",
+    "04b-pairs.csv": "32bdd9d1e50bb04a73911807f2683647d395460374da5b8fc558232a6eb755a2",
+    "04b-groups.csv": "148ecbcd220bdcaf0a332ff89a5b46aab87a47c4c06e054b3f1bd1629396dfce",
+    "04c-pairs.csv": "53f62fcb386a2263fd6f4bfaaefb8fd156b49fba83473d7d227ef8638a23ebf0",
+    "04c-groups.csv": "d08fc7775b50ee3e3894948419d6a2ba9c1962ad2e01ece4a564ceced6a51110"
+  }
+}

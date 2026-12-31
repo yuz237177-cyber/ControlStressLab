@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ControlStressLab · 闭环日志异常诊断</title>
+<style>
+*{box-sizing:border-box}
+:root{--nav:#112d3a;--ink:#152e3d;--muted:#546d7f;--rule:#d8e4e9;--teal:#00766d;--tint:#e5f5f1;--rust:#b4471a;--warm:#fff0e6;--blue:#2a6386}
+body{margin:0;background:#f3f6f8;color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.wrap{margin:auto;width:min(1340px,94%)}
+header{background:var(--nav);color:white}
+.head,.title,.flex,.brand,.tools,.segment,.kpihead,.pages,.caption{display:flex;align-items:center;gap:12px}
+.head,.title,.flex,.kpihead,.pages,.caption{justify-content:space-between}
+.head{min-height:67px}.brand{font-size:18px;line-height:1.25;font-weight:660}
+.brand small{display:block;color:#b3ced9;letter-spacing:2px;font-weight:400;margin-top:3px}
+.head .meta{font-size:12px;color:#c0dae1}.meta::before{content:"";display:inline-block;background:#72e0bb;width:7px;height:7px;border-radius:50%;margin-right:7px}
+.title{margin:22px 0 16px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.05vw,30px);font-weight:660;letter-spacing:.02em}
+h2{font-size:17px;font-weight:650}h3{font-size:15px}
+p,small,.muted{color:var(--muted)}small,.small{font-size:12px}p{margin-top:4px}
+button,input,select{font:inherit;color:inherit;max-width:100%;padding:7px 11px;border:1px solid #c9d8df;background:white;border-radius:7px}
+button,select{cursor:pointer}
+button:disabled{opacity:.54;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #39bfa7;outline-offset:1px}
+button:hover:not(:disabled){border-color:var(--teal)}
+button.active,.segment button[aria-pressed=true]{color:var(--teal);border-color:#72b9ac;background:var(--tint)}
+.segment{background:#e9eff3;padding:4px;border-radius:9px;gap:3px}
+.segment button{white-space:nowrap;background:transparent;border:1px solid transparent;font-size:13px;font-weight:550;color:var(--muted);padding:5px 10px;border-radius:6px}
+#methods button[aria-pressed=true]{color:#fff;background:var(--teal);border-color:var(--teal)}
+#methods button{padding:8px 14px;font-size:14px}
+#methodNote{font-size:13px;color:#35576b;background:#e7eff4;border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:baseline}
+#methodNote b{white-space:nowrap}
+.stats,.overview,.lower{display:grid;gap:15px;margin:15px 0;align-items:stretch}
+.stats{grid-template-columns:repeat(4,1fr)}
+.overview{grid-template-columns:1fr 1.1fr}
+.lower{grid-template-columns:1.2fr 1fr}
+.card{border:1px solid var(--rule);border-radius:12px;padding:18px 20px;box-shadow:0 2px 4px #243e5204;min-width:0;background:white}
+.stat{padding:13px 16px;text-align:left;width:100%;font-size:13px;color:var(--muted)}
+.stat[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.kpihead{font-weight:550;gap:5px}
+.kpihead span:last-child{color:var(--teal);font-weight:400;font-size:12px}
+.stat strong{display:block;font-size:26px;line-height:1.4;color:var(--ink)}
+.stat:first-child strong{color:var(--teal)}
+.stat em{font-style:normal;font-weight:500;color:var(--muted);font-size:13px}
+.flex{flex-wrap:wrap;gap:8px}
+.hint{font-size:12px;line-height:1.6;margin:6px 0 12px}
+.matrix{display:grid;grid-template-columns:88px repeat(5,minmax(0,1fr));gap:5px;text-align:center;align-items:center;margin-top:13px}
+.matrix .rowhead,.matrix .colhead{color:#405b6e;font-weight:550;font-size:13px}
+.rowhead{text-align:left}.rowhead small{display:block;font-weight:400}
+.cell{width:100%;border-radius:6px;border:2px solid transparent;padding:5px 1px;min-height:58px;font-weight:650;font-size:17px;line-height:1.35}
+.cell span{display:block;font-size:11px;font-weight:400}
+.cell:disabled{opacity:1;color:#7b909e!important}
+.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:0;border-color:white}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:12px;margin-top:13px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--teal)}
+.legend span:nth-child(2)::before{background:var(--rust)}
+.outlook{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--rule);margin-top:12px;padding-top:9px;font-size:13px;color:var(--muted)}.outlook b{color:var(--ink)}
+#groups{display:grid;gap:3px}
+.group,.cols{display:grid;grid-template-columns:minmax(165px,1.3fr) minmax(97px,1fr) 46px 46px 56px;gap:6px;align-items:center;text-align:right;font-size:13px;padding:6px 8px}
+.group{border:1px solid transparent;background:#f6f9fb}
+.group:hover{background:#edf7f5}
+.group>:first-child,.cols>:first-child{text-align:left}
+.cols{padding:4px 9px;color:var(--muted);font-size:12px}
+.perf{display:flex;align-items:center;gap:7px}
+.perf b{display:inline-block;min-width:51px;text-align:right}
+.track{background:#dfe8ed;height:7px;flex:1;overflow:hidden;border-radius:5px}
+.track i{display:block;height:100%;background:var(--teal)}
+.bad{color:var(--rust);font-weight:600}
+.good{color:var(--teal);font-weight:600}
+#reset,#download{font-size:13px}
+#reset{color:var(--teal);background:none;padding:4px 8px;border:0}
+#download{color:var(--teal);background:var(--tint);border-color:transparent}
+#review{scroll-margin-top:12px;margin-top:24px}
+.filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0 0}
+.filters label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.filters select,.filters input{color:var(--ink);font-size:13px;min-width:0}
+.filters input{width:105px}
+#activeCell{font-size:13px;padding:7px 10px;background:#e2eef5;color:#23516c;border:0}
+.tablewrap{overflow:auto;min-height:235px;margin-top:10px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #e3ebef}
+th{font-weight:550;font-size:12px;color:var(--muted);background:#f5f8fa}
+td:first-child{font-weight:600;font-family:Consolas,monospace}
+tr.chosen td{background:var(--tint)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#f1faf9}
+td button,.link{font-size:12px;background:none;border:0;padding:0;color:var(--teal)}
+.pages{margin-top:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.pages button,.step{padding:4px 9px;font-size:13px}
+.tools{gap:7px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.tag.good{background:var(--tint)}.tag.bad{background:var(--warm)}
+#chosenLabel{font-size:18px}
+#recordInfo{font-size:12px;margin:6px 0 13px;overflow-wrap:anywhere}
+.votes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0 16px}
+.votes div{font-size:12px;padding:7px 8px;background:#f4f7f9;color:var(--muted);border:1px solid transparent;border-radius:6px}
+.votes b{font-size:14px;display:block;color:var(--ink)}
+.votes .current{background:var(--tint);border-color:#a0d1c8}
+.votes .current b{color:var(--teal)}
+.diagnostics{display:grid;gap:6px;margin-top:9px}
+.fit{display:grid;grid-template-columns:88px 1fr 74px;align-items:center;gap:8px;font-size:13px}
+.fit .track{height:9px;background:#edf2f5}
+.fit b{text-align:right;font-weight:500;font-family:Consolas,monospace}
+.fit i{background:#91acbd}
+.fit:first-child i{background:var(--blue)}
+.fit.best i{background:var(--teal)}
+.fit.best b,.fit.best span:first-child{color:var(--teal);font-weight:650}
+#diagnosticNote{font-size:12px;color:#435f70;margin:10px 0 4px}
+#diagnosticNote.alert{color:var(--rust)}
+#decision{font-size:13px;border-top:1px solid var(--rule);padding-top:11px;margin-top:11px}
+.empty{padding:40px 0;text-align:center;color:var(--muted);font-size:13px}
+details{margin-top:15px}
+summary{cursor:pointer;font-weight:600}
+details p{font-size:13px;margin-top:10px;max-width:1020px}
+footer{font-size:12px;color:var(--muted);padding:19px 0 26px;overflow-wrap:anywhere}
+@media(max-width:1120px){
+ .card{padding:14px}.overview,.lower{gap:10px}
+ .stat{padding:12px}.matrix{grid-template-columns:64px repeat(5,minmax(0,1fr));gap:4px}
+ .group,.cols{grid-template-columns:minmax(142px,1.2fr) minmax(64px,1fr) 32px 32px 50px;gap:4px;font-size:12px}
+ .cell{font-size:15px}
+}
+@media(max-width:960px){
+ .overview,.lower{grid-template-columns:1fr}.stats{gap:9px}
+ .stat strong{font-size:23px}.kpihead span:last-child{display:none}
+ .cell{min-height:49px}.title{gap:9px;margin-top:16px}
+ .group,.cols{grid-template-columns:minmax(165px,1fr) minmax(92px,1.4fr) 46px 46px 58px}
+}
+@media(max-width:620px){
+ .head{min-height:60px}.head .meta{font-size:11px}.brand{gap:7px;font-size:16px}
+ .brand small{font-size:11px}.title p{font-size:13px}
+ #methods{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+ #methods button{padding:7px 3px;font-size:13px}
+ #methodNote{font-size:12px;padding:8px 10px;gap:6px}#methodNote b{display:none}
+ .stats{grid-template-columns:1fr 1fr}.stat small{font-size:11px}
+ .stats,.overview,.lower{margin:10px 0}
+ .card{padding:12px}.stat{padding:9px 11px}
+ .matrix{grid-template-columns:49px repeat(5,minmax(0,1fr));gap:3px}
+ .matrix .rowhead,.matrix .colhead{font-size:12px}
+ .rowhead small{font-size:10px}
+ .cell{font-size:13px;min-height:46px;letter-spacing:-.3px}
+ .cell span{font-size:10px}
+ .segment button{font-size:12px;padding:4px 7px}
+ .group,.cols{grid-template-columns:minmax(120px,1fr) 47px repeat(2,29px) 40px;font-size:12px;padding:7px 3px;gap:3px}
+ .perf{display:block}.perf b{min-width:0}.perf .track{display:none}
+ .filters label{font-size:12px}.filters input,.filters select{padding:6px 5px}
+ .filters select{max-width:175px}.filters input{width:86px}
+ .tools{gap:5px}h2,#chosenLabel{font-size:16px}.votes div{padding:6px}
+ .fit{grid-template-columns:74px 1fr 68px}
+ .tablewrap{min-height:0}td,th{padding:8px 6px;font-size:12px}
+ .card.list{padding:10px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap head">
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#56dac1"/><path d="M5 24H12L15 10L20 31L24 16L27 24H35" stroke="#11313d" stroke-width="2.8" fill="none" stroke-linejoin="round"/></svg>
+    <div>ControlStressLab<small>闭环日志实验室</small></div>
+  </div>
+  <span class="meta">离线运行 · 合成仿真</span>
+</div>
+</header>
+<main class="wrap">
+  <section aria-labelledby="title">
+    <div class="title">
+      <div><h1 id="title">两条日志有差异，原因是什么？</h1><p id="summary"></p></div>
+      <div class="segment" id="methods" aria-label="诊断方法" role="group">
+        <button data-method="gated">一致性门槛</button>
+        <button data-method="profile">估计质量</button>
+        <button data-method="nominal">固定质量</button>
+      </div>
+    </div>
+    <div id="methodNote"><b>判定规则</b><span id="rule"></span></div>
+    <div class="stats" id="stats" aria-label="全样本诊断指标"></div>
+  </section>
+  <div class="overview">
+    <section class="card" aria-labelledby="matHead">
+      <div class="flex"><h2 id="matHead">诊断混淆矩阵</h2>
+        <div class="segment" role="group" aria-label="矩阵主数值">
+          <button id="counts">计数</button>
+          <button id="percent">行百分比</button>
+        </div>
+      </div>
+      <p class="hint">行是实际条件，列是方法判断。点任一非空格查看对应记录。</p>
+      <div class="matrix" id="matrix"></div>
+      <div class="legend"><span>正确判断</span><span>误报、漏检或误归因</span></div>
+      <div class="outlook"><span>五类平均召回率　<b id="macro"></b></span><span>异常检出　<b id="detected"></b></span></div>
+    </section>
+    <section class="card" aria-labelledby="groupHead">
+      <div class="flex"><h2 id="groupHead">按注入条件核对</h2><small id="groupCount"></small></div>
+      <p class="hint">每组只改变一种条件。点一行查看这组记录，右侧三列为错误条数。</p>
+      <div class="cols"><span>目标日志条件</span><span>正确率</span><span>误报</span><span>漏检</span><span>误归因</span></div>
+      <div id="groups"></div>
+    </section>
+  </div>
+  <section id="review" aria-labelledby="reviewTitle">
+    <div class="flex"><h2 id="reviewTitle">逐条复核</h2>
+      <div class="tools"><button id="reset">清除筛选</button><button id="download">导出筛选结果 ↓</button></div>
+    </div>
+    <div class="filters">
+      <label>注入条件<select id="stage"></select></label>
+      <label>结果<select id="kind"></select></label>
+      <label>工况号<input type="search" id="caseIndex" inputmode="numeric" maxlength="4" placeholder="全部" autocomplete="off"></label>
+      <button id="activeCell" hidden title="移除矩阵单元筛选"></button>
+    </div>
+    <div class="lower">
+      <article class="card list">
+        <div class="flex"><h3 id="rowsLabel" aria-live="polite"></h3><small>筛选仅影响下方明细</small></div>
+        <div class="tablewrap">
+          <table aria-label="日志配对明细">
+            <thead><tr><th>工况</th><th>目标条件</th><th>判断</th><th>结果</th><th>残差</th></tr></thead>
+            <tbody id="cases"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden>没有符合筛选条件的记录，请更换条件或清除筛选。</div>
+        </div>
+        <div class="pages"><span id="position"></span><div class="tools"><button id="prevPage">上一页</button><button id="nextPage">下一页</button></div></div>
+      </article>
+      <article class="card" id="details" aria-label="当前配对的四种异常解释">
+        <div id="noChoice" class="empty" hidden>选取一条记录后可查看拟合残差。</div>
+        <div id="comparison">
+          <div class="flex"><h3 id="chosenLabel" aria-live="polite"></h3>
+            <div class="tools"><button id="prevCase" class="step" aria-label="上一条">‹</button><button id="nextCase" class="step" aria-label="下一条">›</button></div>
+          </div>
+          <p id="recordInfo"></p>
+          <div class="votes" id="votes"></div>
+          <div class="flex"><h3>各解释的拟合残差</h3><small>均方根 · mm，越小越好</small></div>
+          <p id="diagnosticNote"></p>
+          <div class="diagnostics" id="fits"></div>
+          <p class="small" id="fitInfo"></p>
+          <p id="decision"></p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <details class="card">
+    <summary>如何解读这些结果？</summary>
+    <p>同一物理工况下，源日志使用预测补偿 PID，目标日志使用 PI。每个工况的多条配对共享源日志，不能当作完全独立的物理工况。计数和比例均按配对计算。</p>
+    <p>正常配对被判为异常叫误报。注入异常却被判为正常叫漏检。发现异常但选错原因叫误归因。三类互斥。异常检出包含正确归因与误归因。矩阵按实际类别逐行归一，五个对角比例等权平均得到五类平均召回率。</p>
+    <p>残差按对齐后第 5 至 594 拍共 590 拍计算。两种对照按残差平方和的改善分数判断。阈值 5 是预设的筛选条件，没有概率含义。残差只展示估计质量下的拟合结果。</p>
+    <p>传感器零偏为恒定偏移，时延偏差按整拍计，负载变化施加在矩形脉冲幅值上，摩擦变化用附加黏性阻尼模拟。这里只测试单一变化及正常对照。多种因素并存、设备漂移和真实硬件尚未验证。</p>
+    <p>一致性门槛检查能否用同一对象及同一负载解释两条日志。未发现矛盾仍可能漏检。残差最小只表示该解释在候选模型中拟合较好，无法证明实际故障原因。判断按原始记录保留，显示值可能因舍入而相同。</p>
+    <p>导出表保留三种方法判断及估计质量下的五个残差。注入组、实际类别与判断使用原始英文标识。工况号与目标条件共同标识一条配对。</p>
+  </details>
+  <footer>ControlStressLab · 日志诊断实验 04　/　配对表 SHA-256　<span id="digest"></span></footer>
+</main>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent);
+const {rows,classes,stages,methods}=data;
+const category={normal:'正常',bias:'零偏',delay:'时延',load:'负载',friction:'阻尼'};
+const explanations={normal:'无异常',bias:'传感器零偏',delay:'时延偏差',load:'负载变化',friction:'附加阻尼'};
+const groupName={
+  normal:'正常对照',bias_small:'零偏 ±2 mm',bias_large:'零偏 ±10 mm',
+  delay_small:'时延偏差 1 拍',delay_large:'时延偏差 2 拍',
+  load_small:'负载变化 0.02 N',load_large:'负载变化 0.10 N',
+  friction_small:'阻尼 +0.05 N·s/m',friction_large:'阻尼 +0.20 N·s/m'
+};
+const methodName={gated:'一致性门槛',profile:'估计质量',nominal:'固定质量'};
+const rules={
+  gated:'先检查两条日志是否存在矛盾。发现矛盾时，从四种异常解释中选择拟合残差最小的一种。未发现矛盾时判为正常。',
+  profile:'使用每对日志的估计质量。最佳解释的改善分数严格大于 5 时判为异常，否则判为正常。',
+  nominal:'将所有对象的质量固定为 1.15 kg。最佳解释的改善分数严格大于 5 时判为异常，否则判为正常。'
+};
+const kinds={all:'全部结果',correct:'判断正确',fp:'误报',fn:'漏检',wrong:'误归因'};
+const count=x=>x.toLocaleString('zh-CN');
+const ratio=(n,total)=>total?((n/total)*100).toFixed(1)+'%':'—';
+const code=r=>'#'+String(r.index).padStart(3,'0');
+const state={method:'gated',normalize:false,stage:'all',kind:'all',cell:null,number:'',chosen:null};
+const pageSize=8;
+let filtered=[],selected=0;
+
+function outcome(r){
+  const p=r[state.method];
+  if(p===r.truth)return 'correct';
+  if(r.truth==='normal')return 'fp';
+  if(p==='normal')return 'fn';
+  return 'wrong'
+}
+function totals(records){
+  const out={correct:0,fp:0,fn:0,wrong:0,normal:0,all:records.length};
+  for(const r of records){
+    out[outcome(r)]++;
+    if(r.truth==='normal')out.normal++;
+  }
+  return out
+}
+function chooseKind(k){
+  state.kind=k;state.cell=null;state.stage='all';state.number='';
+  filterRows(true)
+}
+function showStats(){
+  const s=totals(rows),abnormal=s.all-s.normal;
+  $('detected').textContent=count(abnormal-s.fn)+' / '+count(abnormal);
+  const macro=classes.reduce((total,k)=>{
+    const cells=rows.filter(r=>r.truth===k);
+    return total+cells.filter(r=>r[state.method]===k).length/cells.length;
+  },0)/classes.length;
+  $('macro').textContent=(100*macro).toFixed(2)+'%';
+  const metrics=[
+    ['correct','总体正确率',s.all,'全部配对'],
+    ['fp','正常误报',s.normal,'正常配对'],
+    ['fn','异常漏检',abnormal,'异常配对'],
+    ['wrong','异常误归因',abnormal,'异常配对']
+  ];
+  $('stats').innerHTML=metrics.map(([kind,title,den,base])=>{
+    const n=s[kind];
+    return '<button class="card stat" data-kind="'+kind+'"><span class="kpihead"><span>'+title+
+      '</span><span>查看 ↘</span></span><strong>'+ratio(n,den)+'</strong><small>'+count(n)+
+      ' / '+count(den)+'　'+base+'</small></button>';
+  }).join('')
+}
+function renderMatrix(){
+  $('counts').setAttribute('aria-pressed',!state.normalize);
+  $('percent').setAttribute('aria-pressed',state.normalize);
+  let html='<span class="small muted">实际 ↓</span>'+classes.map(c=>'<span class="colhead">'+category[c]+'</span>').join('');
+  for(const t of classes){
+    const list=rows.filter(r=>r.truth===t);
+    html+='<span class="rowhead">'+category[t]+'<small>'+list.length+' 对</small></span>';
+    for(const p of classes){
+      const n=list.filter(r=>r[state.method]===p).length;
+      const pct=ratio(n,list.length),q=n/list.length;
+      const good=t===p;
+      const bg=n===0?'#f2f5f7':good?'hsl(172 64% '+(95-69*Math.sqrt(q))+'%)':'hsl(19 73% '+(96-55*Math.sqrt(q))+'%)';
+      const fg=(good?q>.42:q>.69)?'#fff':good?'#064d47':'#813308';
+      const label='实际'+category[t]+'，判断'+category[p]+'，'+n+' 对，占本行 '+pct;
+      html+='<button class="cell" data-truth="'+t+'" data-pred="'+p+'" aria-label="'+label+'" title="'+label+
+            '" style="background:'+bg+';color:'+fg+'"'+(n?'':' disabled')+'>'+
+            (state.normalize?pct:n)+'<span>'+(state.normalize?n+' 对':pct)+'</span></button>'
+    }
+  }
+  $('matrix').innerHTML=html;
+}
+function renderGroups(){
+  $('groups').innerHTML=stages.map(stage=>{
+    const s=totals(rows.filter(r=>r.stage===stage));
+    const pct=ratio(s.correct,s.all);
+    const values=['fp','fn','wrong'].map(k=>'<span class="'+(s[k]?'bad':'muted')+'">'+s[k]+'</span>').join('');
+    return '<button class="group" data-stage="'+stage+'" title="'+s.correct+' / '+s.all+' 对判断正确">'+
+      '<span>'+groupName[stage]+'</span><span class="perf"><span class="track"><i style="width:'+pct+'"></i></span><b>'+pct+
+      '</b></span>'+values+'</button>'
+  }).join('');
+}
+function highlight(){
+  for(const b of document.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',b.dataset.kind===state.kind);
+  for(const b of document.querySelectorAll('[data-stage]')){
+    const active=b.dataset.stage===state.stage;
+    b.setAttribute('aria-pressed',active);b.classList.toggle('active',active)
+  }
+  for(const b of document.querySelectorAll('[data-truth]')){
+    const active=!!state.cell&&b.dataset.truth===state.cell[0]&&b.dataset.pred===state.cell[1];
+    b.setAttribute('aria-pressed',active);
+  }
+}
+function filterRows(jump=false){
+  const {stage,kind,cell,number,method}=state;
+  $('stage').value=stage;$('kind').value=kind;
+  if($('caseIndex').value!==number)$('caseIndex').value=number;
+  $('activeCell').hidden=!cell;
+  $('activeCell').textContent=cell?'实际 '+category[cell[0]]+' → 判断 '+category[cell[1]]+'　×':'';
+  const input=number.trim().replace(/^#/,'');
+  const numberMatch=/^\d+$/.test(input)?Number(input):-1;
+  filtered=rows.filter(r=>(stage==='all'||r.stage===stage)&&(kind==='all'||outcome(r)===kind)
+      &&(!cell||(r.truth===cell[0]&&r[method]===cell[1]))&&(!input||r.index===numberMatch));
+  selected=Math.max(0,filtered.indexOf(state.chosen));
+  highlight();displayList();
+  if(jump)$('review').scrollIntoView({block:'start'})
+}
+function displayList(){
+  const n=filtered.length,offset=Math.floor(selected/pageSize)*pageSize,stop=Math.min(offset+pageSize,n);
+  const r=filtered[selected];
+  state.chosen=r||null;
+  $('rowsLabel').textContent=methodName[state.method]+' · '+count(n)+' 对';
+  $('cases').innerHTML=filtered.slice(offset,stop).map((record,i)=>{
+    const k=outcome(record),selectedHere=record===r;
+    return '<tr data-row="'+(offset+i)+'" class="'+(selectedHere?'chosen':'')+'"><td>'+code(record)+
+      '</td><td>'+groupName[record.stage]+'</td><td>'+category[record[state.method]]+'</td><td><span class="tag '+
+      (k==='correct'?'good':'bad')+'">'+kinds[k]+'</span></td><td><button aria-label="查看 '+code(record)+' '+
+      groupName[record.stage]+' 的残差">'+(selectedHere?'当前':'查看 ↗')+'</button></td></tr>'
+  }).join('');
+  $('empty').hidden=!!n;$('comparison').hidden=!n;$('noChoice').hidden=!!n;
+  $('prevPage').disabled=offset===0;$('nextPage').disabled=stop>=n;
+  $('prevCase').disabled=selected===0;$('nextCase').disabled=selected>=n-1;
+  $('download').disabled=!n;
+  $('position').textContent=n?'第 '+count(offset+1)+'–'+count(stop)+' 对　/　共 '+count(n)+' 对':'未找到记录';
+  if(r)showRecord(r)
+}
+function showRecord(r){
+  $('chosenLabel').textContent=code(r)+'　'+groupName[r.stage];
+  $('recordInfo').textContent='日志 '+r.source+' → '+r.target+'　·　申报延迟 '+r.declared+' 拍　·　估计质量 '+r.mass.toFixed(4)+' kg';
+  $('votes').innerHTML=methods.map(m=>'<div class="'+(m===state.method?'current':'')+'">'+methodName[m]+
+    '<b>'+category[r[m]]+'</b></div>').join('');
+  const nominal=state.method==='nominal';
+  $('diagnosticNote').textContent=nominal?'下列残差使用估计质量，仅供比较。固定质量方法的残差未收录。':
+    '使用估计质量拟合。绿色标注四种异常解释中残差最小的一项，蓝色为无异常对照。';
+  $('diagnosticNote').className=nominal?'alert':'';
+  const residuals=classes.map(k=>r[k+'_mm']);
+  const min=Math.min(...residuals.slice(1)),max=Math.max(1e-12,...residuals);
+  $('fits').innerHTML=classes.map((k,i)=>{
+    const v=residuals[i],best=i>0&&v===min;
+    return '<div class="fit'+(best?' best':'')+'" title="'+explanations[k]+'　'+v+' mm"><span>'+
+       explanations[k]+'</span><span class="track"><i style="width:'+(100*v/max)+'%"></i></span><b>'+v.toFixed(4)+'</b></div>';
+  }).join('');
+  const verdict=outcome(r);
+  $('fitInfo').textContent=r.offset_mm==null||r.lag_fit==null||r.delta_force_N==null||r.extra_damping==null?'':
+    '各自拟合值为零偏 '+r.offset_mm.toFixed(2)+' mm、目标时延 '+r.lag_fit+' 拍、力差 '+r.delta_force_N.toFixed(3)+
+    ' N、附加阻尼 '+r.extra_damping.toFixed(3)+' N·s/m。';
+  const fact='实际为'+explanations[r.truth]+'，本方法判断为'+explanations[r[state.method]]+'。';
+  const gate=r.gate?'一致性检查发现矛盾。':'一致性检查未排除同一工况。';
+  const gain='估计质量下的改善分数为 '+r.gain.toFixed(4)+'。';
+  $('decision').innerHTML='<b class="'+(verdict==='correct'?'good':'bad')+'">'+kinds[verdict]+'</b>　'+fact+
+    (nominal?(r.nominal_gain==null?'固定质量 1.15 kg，判定来自原配对表。':'固定质量 1.15 kg 下的改善分数为 '+r.nominal_gain.toFixed(4)+'。'):
+      state.method==='gated'?gate+'供对照，'+gain:gain+gate);
+}
+function render(){
+  for(const b of document.querySelectorAll('[data-method]'))b.setAttribute('aria-pressed',b.dataset.method===state.method);
+  $('rule').textContent=rules[state.method];
+  showStats();renderMatrix();renderGroups();filterRows()
+}
+function move(i){
+  if(i<0||i>=filtered.length)return;
+  selected=i;displayList()
+}
+function exportSelection(){
+  if(!filtered.length)return;
+  const header=[...data.fields,'selected_method','verdict','outcome'];
+  const lines=filtered.map(r=>[...data.fields.map(k=>r[k]),state.method,r[state.method],outcome(r)].join(','));
+  const blob=new Blob(['\uFEFF',header.join(',')+'\r\n'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='diagnosis-'+state.method+'-'+state.stage+'-'+state.kind+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function init(){
+  const inputs=new Set(rows.map(r=>r.index)).size;
+  $('summary').textContent='预测补偿 PID → PI　·　'+inputs+' 个工况 × '+stages.length+' 种条件　·　'+count(rows.length)+' 对日志';
+  $('groupCount').textContent='每组 '+inputs+' 对';
+  $('digest').textContent=data.sha256;
+  $('stage').add(new Option('全部条件','all'));
+  for(const s of stages)$('stage').add(new Option(groupName[s],s));
+  for(const [k,name] of Object.entries(kinds))$('kind').add(new Option(name,k));
+  $('methods').onclick=e=>{
+    const b=e.target.closest('[data-method]');
+    if(!b)return;
+    state.method=b.dataset.method;render()
+  };
+  $('counts').onclick=()=>{state.normalize=false;renderMatrix();highlight()};
+  $('percent').onclick=()=>{state.normalize=true;renderMatrix();highlight()};
+  $('stats').onclick=e=>{
+    const b=e.target.closest('[data-kind]');
+    if(b)chooseKind(b.dataset.kind)
+  };
+  $('matrix').onclick=e=>{
+    const b=e.target.closest('[data-truth]');
+    if(!b||b.disabled)return;
+    state.cell=[b.dataset.truth,b.dataset.pred];state.kind='all';state.stage='all';state.number='';
+    filterRows(true)
+  };
+  $('groups').onclick=e=>{
+    const b=e.target.closest('[data-stage]');
+    if(!b)return;
+    state.stage=b.dataset.stage;state.kind='all';state.cell=null;state.number='';
+    filterRows(true)
+  };
+  $('stage').onchange=()=>{state.stage=$('stage').value;state.cell=null;filterRows()};
+  $('kind').onchange=()=>{state.kind=$('kind').value;state.cell=null;filterRows()};
+  $('caseIndex').oninput=()=>{state.number=$('caseIndex').value;filterRows()};
+  $('activeCell').onclick=()=>{state.cell=null;filterRows()};
+  $('reset').onclick=()=>{state.cell=null;state.kind='all';state.stage='all';state.number='';state.chosen=null;filterRows()};
+  $('cases').onclick=e=>{
+    const row=e.target.closest('[data-row]');
+    if(!row)return;
+    move(Number(row.dataset.row));
+    if(window.innerWidth<=960)$('details').scrollIntoView({block:'nearest'})
+  };
+  $('prevCase').onclick=()=>move(selected-1);
+  $('nextCase').onclick=()=>move(selected+1);
+  $('prevPage').onclick=()=>move((Math.floor(selected/pageSize)-1)*pageSize);
+  $('nextPage').onclick=()=>move((Math.floor(selected/pageSize)+1)*pageSize);
+  $('download').onclick=exportSelection;
+  render()
+}
+init();
+</script>
+</body>
+</html>

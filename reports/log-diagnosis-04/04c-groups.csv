@@ -1,0 +1,10 @@
+﻿stage,n,profile,refined,fixed,worse
+all,840,735,824,89,0
+delay_or_friction,480,391,480,89,0
+normal,120,120,120,0,0
+bias_small,120,109,109,0,0
+delay_minus,120,41,120,79,0
+delay_minus_two,120,110,120,10,0
+load_small,120,115,115,0,0
+friction_low,120,120,120,0,0
+friction_high,120,120,120,0,0
