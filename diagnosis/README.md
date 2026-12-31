@@ -1,5 +1,35 @@
 # 闭环日志故障诊断 · 复现说明
 
+## 第五组 · 微小变化复测台
+
+[结果报告](../docs/LOG_WEAK_05_RESULTS.md) · [登记协议](../docs/LOG_WEAK_05_PROTOCOL.md) · [离线页面](../examples/log-weak.html) · [公开数据](../reports/log-weak-05/)
+
+页面直接打开即可使用。校准和验证逐条表分开，示例及验证记录按工况编号、噪声类型和目标类别共同索引。数据列 a、b 是首次源与目标的文件编号，a2、b2 是复测编号，保留前导零。score 是首次校正分数，score2 是两次合并后的分数。repeat 只依据首次分数，值为 1 代表选择追加复测。selective 是最终结果。
+
+在仓库根目录运行 `python -m unittest discover -s tests -p test_weak_evidence.py` 可直接核对公开表、阈值、错误数、同成本均匀复测和离线文件。下列重建在独立副本执行。环境与第四组相同，AUDIT_PY 指向装有 NumPy、SciPy 的 Python 3.9。已有两份文本指纹，重跑时无需旧归档。建议先将独立副本里的公开数据目录和 HTML 另行保留，用于跨环境比较。
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:PYTHONPATH = $null
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+python diagnosis/study_weak.py freeze
+python diagnosis/study_weak.py calibrate
+& $env:AUDIT_PY -B diagnosis/audit_weak.py calibration
+python diagnosis/study_weak.py validate
+python diagnosis/study_weak.py score
+& $env:AUDIT_PY -B diagnosis/audit_weak.py validation
+node diagnosis/verify_weak_js.cjs
+python diagnosis/build_weak.py
+node diagnosis/check_weak_page.cjs
+python diagnosis/plot_weak.py
+```
+
+每步成功后再继续。全部原始轨迹、盲化 CSV、计划、评分和独立检查保存在 `outputs/log-weak-05/`。校准和验证输入分别位于 calibration、validation。复建公开表时会逐字节检查同名 CSV，若跨环境出现浮点差异，保留原件并在单独副本使用空的 `reports/log-weak-05/` 重建，再比较数值与分类。页面检查回执生成在 `outputs/log-weak-05/page-check.json`。Windows 上的制图环境使用 Microsoft YaHei。
+
+## 第四组 · 四类单项变化
+
 [第四组结果和补测](../docs/LOG_DIAGNOSIS_04_RESULTS.md) · [离线交互页面](../examples/log-diagnosis.html) · [公开逐条表](../reports/log-diagnosis-04/)
 
 页面无需依赖。下载 HTML 后用浏览器打开。三种方法可切换，点击混淆矩阵中的数字查看对应工况、五个残差、判定与拟合值。页面仅显示第四组主实验，04B 和 04C 独立提供结果表。

@@ -3,3 +3,5 @@
 reports/** -text
 # The offline diagnosis page is covered by the browser validation receipt.
 examples/log-diagnosis.html -text
+examples/log-weak.html -text
+diagnosis/weak_browser.js -text

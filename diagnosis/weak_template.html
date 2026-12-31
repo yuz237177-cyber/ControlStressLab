@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>微小变化复测台 · ControlStressLab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f42;--mute:#536a78;--line:#d8e3e7;--paper:#fff;--teal:#006f65;--blue:#2365a1;--warn:#a54921}
+body{font:15px/1.65 'Microsoft YaHei','PingFang SC',system-ui,sans-serif;margin:0;color:var(--ink);background:#f3f6f6}
+header{background:var(--ink);color:white}header>div,main{width:min(1170px,94%);margin:auto}
+header>div{display:flex;align-items:center;justify-content:space-between;padding:13px 0;font-size:13px;letter-spacing:.06em}
+.brand{font-size:16px;font-weight:700;letter-spacing:.015em;display:flex;align-items:center;gap:10px}
+main{padding:27px 0 32px}p,h1,h2,h3{margin:0}h1{font-size:clamp(25px,3vw,34px);line-height:1.3}
+h2{font-size:19px;line-height:1.4}h3{font-size:16px}p{color:var(--mute)}.lead{margin:7px 0 22px;max-width:900px}
+.layout{display:grid;grid-template-columns:308px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:21px}
+aside{display:grid;gap:15px}.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+small,.note{font-size:13px;color:var(--mute)}
+button,select,input{font:inherit;color:inherit;border:1px solid #bacbd2;border-radius:8px;background:#fff;padding:9px;cursor:pointer;max-width:100%}
+button{font-weight:600}.tabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:3px;border-radius:9px;background:#eaf0f2}
+.tabs button{font-size:14px;border:0;background:transparent;padding:6px}.tabs button[aria-pressed=true]{background:#fff;color:var(--teal);box-shadow:0 1px 3px #193d5022}
+button:hover,select:hover{border-color:var(--teal);background:#ecf6f4}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e88e3d;outline-offset:2px}
+button.primary{background:var(--teal);border-color:var(--teal);color:white;padding:10px 18px}
+button.primary:hover{background:#00554e}button:disabled{opacity:.55;cursor:progress}
+[hidden]{display:none!important}.fields{display:grid;gap:12px}.fields>label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input[type=file]{width:100%;font-size:12px;padding:6px 5px;font-weight:400}
+input::file-selector-button{color:var(--teal);border:0;background:#e6f3ef;border-radius:5px;padding:6px}
+#facts{padding:12px;border-radius:9px;background:#eff5f6;font-size:14px;line-height:1.8}
+#facts b{display:block;margin-bottom:5px}.links{display:flex;flex-wrap:wrap;gap:5px 9px}
+.links button{font-size:12px;color:var(--teal);background:none;border:0;padding:0;text-decoration:underline}
+details{border-top:1px solid var(--line);padding-top:12px;font-size:13px;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}
+details p{margin-top:8px}code{font-size:12px}
+#message{font-size:13px;color:var(--warn);overflow-wrap:anywhere}
+#output{min-width:0}
+#state{padding:4px 11px;background:#e7f4ef;color:var(--teal);font-weight:700;border-radius:6px}
+#state[data-status="repeat"]{color:#98421a;background:#fff0df}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 13px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cards>div{padding:0 20px;border-left:1px solid var(--line)}.cards>div:first-child{border:0;padding-left:0}
+.cards strong{display:block;font-size:clamp(21px,2.2vw,29px);font-variant-numeric:tabular-nums;line-height:1.35}
+.cards span{font-size:13px;color:var(--mute)}
+.track{display:flex;height:9px;border-radius:5px;background:linear-gradient(to right,#c7d5dc 0 var(--l),#ebad65 var(--l) var(--u),#379185 var(--u) 100%);position:relative;margin:14px 6px 8px}
+.pin{position:absolute;width:16px;height:16px;top:-4px;transform:translateX(-50%);border-radius:50%;border:3px solid white;background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.trackText{display:flex;justify-content:space-between;gap:5px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.action{margin:16px 0 20px;display:flex;gap:14px;align-items:center;justify-content:space-between;background:#f1f6f6;padding:12px 14px;border-radius:10px}
+.action button{font-size:14px;flex:none}.action p{font-size:14px;color:var(--ink)}
+#graph{display:block;width:100%;height:202px;margin-top:6px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute)}.legend span:before{content:'';display:inline-block;width:19px;height:3px;background:var(--blue);vertical-align:middle;margin:0 6px 3px 0}.legend span+span:before{background:var(--teal)}
+.banner{margin:10px 0 0;padding:10px 14px;background:#fbf1e6;border-left:3px solid #cb7840;color:#7d3a19;font-size:14px}
+#summary{margin-top:18px;padding:18px 21px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin:9px 0}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+th{font-weight:500;color:var(--mute);font-size:13px}tr.mark{color:var(--teal);font-weight:bold;background:#f1f8f6}
+footer{margin-top:15px;font-size:13px;color:var(--mute)}
+@media(max-width:940px){.layout{grid-template-columns:262px minmax(0,1fr);gap:12px}.panel{padding:16px}.cards>div{padding:0 10px}.action{flex-wrap:wrap}}
+@media(max-width:740px){main{padding-top:18px}header>div{font-size:11px}.brand{font-size:14px}header svg{width:24px}.layout{display:block}aside{margin-bottom:12px;gap:11px}.lead{font-size:14px;margin-bottom:14px}.cards span{font-size:12px}.cards>div:last-child{padding-right:0}.cards strong{font-size:20px}.trackText{font-size:11px}.action{margin-bottom:16px}.action button{width:100%}#graph{height:174px}td,th{font-size:12px;padding:7px 3px}#summary{padding:14px}h2{font-size:17px}}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links button{font-size:13px;background:#f3f8f8;padding:6px 2px;text-decoration:none}.links button:hover{background:#deefeb}
+@media(max-width:440px){.cards>div{padding:0 6px}.cards small{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path fill="none" stroke="#65d5b7" stroke-width="2.5" stroke-linejoin="round" d="M0 13H7L11 3L16 21L20 8L24 13H35"/></svg>ControlStressLab</div><span>闭环日志研究　/　05</span></div></header>
+<main>
+<h1>这次异常，值得再测一次吗？</h1>
+<p class="lead">对比两份日志，估计噪声在相邻采样间的相关性。首次分数接近报警线时，再用一对独立采集的日志复核。</p>
+<div class="layout">
+<aside class="panel">
+<div class="tabs"><button id="demo" aria-pressed="true">仿真示例</button><button id="custom" aria-pressed="false">本地 CSV</button></div>
+<div id="examples" class="fields">
+<label>选择一组记录<select id="example"></select></label>
+<div id="facts"></div><div id="links" class="links"></div>
+</div>
+<div id="files" hidden class="fields">
+<label>申报延迟（拍）<select id="lag"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>首次 · 源日志<input type="file" id="a" accept=".csv"></label>
+<label>首次 · 目标日志<input type="file" id="b" accept=".csv"></label>
+<button id="run" class="primary">分析首次记录</button>
+<div id="again" class="fields" hidden>
+<label>复测 · 源日志<input type="file" id="a2" accept=".csv"></label>
+<label>复测 · 目标日志<input type="file" id="b2" accept=".csv"></label>
+<button id="merge" class="primary">合并两次记录</button>
+</div>
+<p class="note">文件只在浏览器本地处理。请用不同噪声下独立采集的复测记录，保持对象、控制器、延迟和负载条件不变。</p>
+</div>
+<p id="message" role="alert" hidden></p>
+<details id="format"><summary>日志格式与适用条件</summary>
+<p>UTF-8 CSV 需有以下四列表头，按顺序填写秒、米、米、牛顿。</p><code>time_s,reference,measurement,applied_input</code>
+<p>每份 600 拍，从 0 秒起每 20 ms 一拍。0.50 秒阶跃至 0.5 m，实控力在 ±5 N 内。四份记录均须满足此要求。</p>
+<p>仅在二阶零初态对象上验证。质量 0.5–1.8 kg、刚度 4 N/m、阻尼 0.6 N·s/m。测量噪声标准差 5 mm，延迟 0–5 拍。假定测量时间申报准确，同一次复测中至多一项变化且能重复出现。</p>
+</details>
+</aside>
+<div class="panel" id="output">
+<div id="empty" hidden><h2>准备好一对日志</h2><p>选择申报延迟和首次记录。可先从仿真示例下载符合要求的 CSV。</p></div>
+<div id="result">
+<div class="row" aria-live="polite"><h2 id="title"></h2><span id="state"></span></div>
+<div class="cards">
+<div><span>首次校正分数</span><strong id="score"></strong><small id="base"></small></div>
+<div><span>估计相关系数</span><strong id="rho"></strong><small id="mass"></small></div>
+<div><span>两次合并分数</span><strong id="combined"></strong><small id="second"></small></div>
+</div>
+<div class="row"><h3>首次分数的位置</h3><small>按未舍入值判断</small></div>
+<div class="track" id="track"><i class="pin" id="pin"></i></div>
+<div class="trackText"><span>保留正常</span><span id="interval"></span><span id="upper"></span></div>
+<div class="action"><p id="next"></p><button id="retest" class="primary">加入复测日志</button></div>
+<div class="row"><h3>扣除实控力差异后的残差</h3><div class="legend"><span>首次</span><span id="both" hidden>两次合并</span></div></div>
+<canvas id="graph" role="img" aria-label="残差随时间变化，横轴是秒，纵轴是毫米"></canvas>
+<p id="annotation" class="note"></p>
+<div id="outcome" class="banner" hidden></div>
+</div>
+</div>
+</div>
+<section id="summary" class="panel">
+<h2>验证组对照</h2>
+<table><thead><tr><th>方法</th><th>白噪声<br>误报 / 240</th><th>相关噪声<br>误报 / 240</th><th>弱信号<br>判对 / 960</th><th>追加<br>复测数</th></tr></thead>
+<tbody id="stats"></tbody></table>
+<p class="note">正常误报预算为每种噪声至多 4 对。均匀复测按相同成本计算期望。选择复测对相关噪声下的微小零偏只判对 51/240，未报警不能排除异常。</p>
+</section>
+<footer>第五组 · 240 个验证工况，1,440 个配对任务。只验证了正常、2 mm 零偏与 0.02 N 负载变化。结果用于离线研究，不能作为设备安全判据。</footer>
+</main>
+<script>
+%%ENGINE%%
+</script>
+<script>
+"use strict";
+const {examples,cut,stats} = %%DATA%%;
+const el=id=>document.getElementById(id);
+const set=(id,t)=>el(id).textContent=t;
+const text={normal:"未报警",load:"负载变化",bias:"测量零偏",delay:"时延变化",friction:"额外摩擦",repeat:"建议复测"};
+const fmt=v=>v.toFixed(3);
+const keys=["a","b","a2","b2"];
+let sample=null, pair=null, one=null, two=null, lag=0, generation=0;
+el("track").style.setProperty("--l",100*cut.L/7+"%");
+el("track").style.setProperty("--u",100*cut.U/7+"%");
+set("interval","复测区间 ("+fmt(cut.L)+", "+fmt(cut.U)+"]");
+set("upper","报警 > "+fmt(cut.U));
+examples.forEach((x,i)=>el("example").add(new Option(x.title,i)));
+for(const [method,...values] of stats){
+  const row=el("stats").insertRow();
+  if(method==="选择复测") row.className="mark";
+  for(const v of [method,...values]) row.insertCell().textContent=typeof v==="number"&&!Number.isInteger(v)?v.toFixed(2):v;
+}
+function plot(){
+  if(!one||el("result").hidden)return;
+  const canvas=el("graph");
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
+  const left=35,right=w-18,top=20,bottom=h-26;
+  const x=t=>left+(right-left)*t/12;
+  const values=two?[one.residual,two.residual]:[one.residual];
+  const limit=Math.max(10,Math.ceil(Math.max(...values.flatMap(r=>Array.from(r,Math.abs)))*1000/10)*10);
+  const y=mm=>(bottom+top)/2-(bottom-top)*mm/(2*limit);
+  ctx.font="11px system-ui";ctx.fillStyle="#536a78";
+  ctx.lineWidth=1;
+  for(let t=0;t<=12;t+=w<450?3:2){
+    ctx.strokeStyle="#e3ebee";ctx.beginPath();ctx.moveTo(x(t),top);ctx.lineTo(x(t),bottom);ctx.stroke();
+    ctx.textAlign="center";ctx.fillText(t===12?"12 s":String(t),x(t),bottom+17);
+  }
+  ctx.textAlign="right";ctx.fillText("mm",left-5,10);
+  for(const v of [-limit,-limit/2,0,limit/2,limit]){
+    ctx.strokeStyle=v===0?"#9badb8":"#e3ebee";ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();
+    ctx.fillText(String(v),left-6,y(v)+4);
+  }
+  values.forEach((r,j)=>{
+    ctx.lineWidth=1.15;ctx.strokeStyle=j===1?"#007b70":two?"#96bddf":"#2365a1";
+    ctx.beginPath();r.forEach((v,i)=>ctx.lineTo(x((i+5)/50),y(1000*v)));ctx.stroke();
+  });
+}
+function render(){
+  const verdict=Weak.classify(one,two,cut);
+  const pending=verdict==="repeat";
+  el("result").hidden=false;el("empty").hidden=true;
+  set("title",two?"复测后的判断":"首次判断");set("state",text[verdict]);el("state").dataset.status=verdict;
+  set("score",fmt(one.score));set("base","原始 "+fmt(one.gain));
+  set("rho",fmt(one.rho));set("mass","质量 "+(one.mass*1000).toFixed(1)+" g");
+  set("combined",two?fmt(two.score):"—");
+  set("second",two?"候选 · "+text[two.hypothesis]:pending?"等待复测":"无需复测");
+  el("pin").style.left=Math.min(100,100*one.score/7)+"%";
+  el("pin").title="首次分数 "+fmt(one.score)+(one.score>7?"，超出刻度上限 7":"");
+  el("retest").hidden=!(sample&&(pending||two));
+  set("retest",two?"回到首次判断":"加入复测日志");
+  el("again").hidden=!!sample||(!pending&&!two);
+  const instruction=pending?(sample?"分数落入复测区间。加入同一工况独立采集的第二对日志再判断。":"请在本地 CSV 区域选择复测的源和目标记录。"):
+    (verdict==="normal"?"未超过报警线。小幅度的变化仍可能漏检。":"分数超过报警线。建议优先核查"+text[verdict]+"，并排查其他可能原因。");
+  set("next",instruction);
+  set("annotation","首次最符合的异常解释为"+text[one.hypothesis]+"。若直接用原始分数大于 5 的规则，结论为“"+text[one.gain>5?one.hypothesis:"normal"]+"”。");
+  el("outcome").hidden=!sample||pending;
+  if(sample&&!pending) set("outcome",sample.note);
+  el("both").hidden=!two;
+  plot();
+}
+function resetResult(){
+  generation++; pair=null;one=null;two=null;
+  el("message").hidden=true;el("again").hidden=true;
+  el("result").hidden=true;el("empty").hidden=false;
+  for(const id of ["a2","b2"]) el(id).value="";
+}
+function start(a,b,d){
+  lag=d;pair=[a,b];two=null;one=Weak.fit(a,b,d);
+  render();
+}
+function repeat(a,b){
+  const [first,second]=pair;
+  const same=(x,y)=>x.y.every((v,i)=>v===y.y[i]&&x.u[i]===y.u[i]);
+  if(same(first,a)||same(second,b))throw Error("首次日志不能作为独立复测。请更换重复的文件。");
+  two=Weak.fit(Weak.mean(first,a),Weak.mean(second,b),lag,2);
+  render();
+}
+function selectDemo(use){
+  resetResult();
+  el("demo").setAttribute("aria-pressed",String(use));
+  el("custom").setAttribute("aria-pressed",String(!use));
+  el("files").hidden=use;el("examples").hidden=!use;el("format").open=!use;
+  sample=use?examples[+el("example").value]:null;
+  if(!use)return;
+  const title=document.createElement("b");title.textContent=sample.label;
+  el("facts").replaceChildren(title,document.createTextNode("申报延迟 "+sample.lag+" 拍 · "+sample.lag*20+" ms。"+sample.description));
+  el("links").replaceChildren();
+  keys.forEach((key,i)=>{
+    const b=document.createElement("button");
+    b.textContent=["首次源 CSV","首次目标 CSV","复测源 CSV","复测目标 CSV"][i];
+    b.onclick=()=>{
+      const url=URL.createObjectURL(new Blob([sample.logs[i]],{type:"text/csv;charset=utf-8"}));
+      const link=document.createElement("a");link.href=url;link.download="case-"+sample.tag+"-"+key+".csv";link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+    };
+    el("links").append(b);
+  });
+  start(Weak.parse(sample.logs[0]),Weak.parse(sample.logs[1]),sample.lag);
+}
+async function runInput(again){
+  if(!again)resetResult();
+  const rev=++generation;
+  el("message").hidden=true;
+  try{
+    const data=await Promise.all((again?keys.slice(2):keys.slice(0,2)).map(async id=>{
+      const file=el(id).files[0];
+      if(!file)throw Error("请同时选择源和目标两份 CSV。");
+      if(file.size>1000000)throw Error("单份日志不能超过 1 MB。");
+      return Weak.parse(await file.text());
+    }));
+    if(rev!==generation)return;
+    if(again)repeat(...data);else start(...data,+el("lag").value);
+  }catch(err){
+    if(rev===generation){set("message",err.message);el("message").hidden=false;}
+  }
+}
+el("custom").onclick=()=>selectDemo(false);
+el("demo").onclick=()=>selectDemo(true);
+el("example").onchange=()=>selectDemo(true);
+el("retest").onclick=()=>{
+  if(two){two=null;render();}else repeat(Weak.parse(sample.logs[2]),Weak.parse(sample.logs[3]));
+};
+el("run").onclick=()=>runInput(false);
+el("merge").onclick=()=>runInput(true);
+for(const id of ["a","b","lag"])el(id).onchange=resetResult;
+for(const id of ["a2","b2"])el(id).onchange=()=>{generation++;two=null;el("message").hidden=true;if(one)render();};
+window.addEventListener("resize",plot);
+selectDemo(true);
+</script>
+</body>
+</html>

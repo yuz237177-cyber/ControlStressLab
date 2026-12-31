@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "page_sha256": "48dde1f8eeaad98415e6b12bb214971fd6fa5a27a3f99b0ed0de8465a2100bbd",
+  "offline": true,
+  "widths": [
+    1440,
+    1024,
+    768,
+    390,
+    360
+  ],
+  "examples": [
+    {
+      "id": "2596",
+      "before": "repeat",
+      "after": "load"
+    },
+    {
+      "id": "1579",
+      "before": "normal",
+      "after": "normal"
+    },
+    {
+      "id": "3737",
+      "before": "repeat",
+      "after": "normal"
+    },
+    {
+      "id": "0260",
+      "before": "repeat",
+      "after": "load"
+    },
+    {
+      "id": "2751",
+      "before": "repeat",
+      "after": "load"
+    },
+    {
+      "id": "0165",
+      "before": "bias",
+      "after": "bias"
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "downloads": 4,
+  "csv_roundtrip": true,
+  "rejected_invalid": true,
+  "rejected_duplicate_repeat": true
+}
